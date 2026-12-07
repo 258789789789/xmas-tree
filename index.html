@@ -17,46 +17,6 @@
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;cursor:default}
   canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 
-  /* ---------- photo wall button ---------- */
-  #gallery-btn{
-    position:fixed;top:clamp(14px,2.6vh,26px);right:clamp(16px,3vw,30px);z-index:30;
-    width:46px;height:46px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    background:rgba(255,255,255,.04);
-    border:1px solid rgba(255,255,255,.12);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    color:rgba(226,236,255,.88);text-decoration:none;
-    transition:transform .55s cubic-bezier(.16,1,.3,1),background .3s,border-color .3s,box-shadow .3s;
-  }
-  #gallery-btn:hover{
-    transform:rotate(60deg) scale(1.07);
-    background:rgba(140,180,255,.13);
-    border-color:rgba(160,200,255,.5);
-    box-shadow:0 0 24px rgba(120,170,255,.35);
-  }
-  #gallery-btn svg{width:22px;height:22px;display:block}
-
-  /* ---------- photo wall overlay ---------- */
-  #wall{position:fixed;inset:0;z-index:40;display:none;background:#04060c}
-  #wall.on{display:block}
-  #wall-frame{width:100%;height:100%;border:0;display:block;background:#04060c}
-  #wall-close{
-    position:fixed;top:clamp(14px,2.6vh,26px);right:clamp(16px,3vw,30px);z-index:41;
-    width:46px;height:46px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    border:1px solid rgba(255,255,255,.14);background:rgba(10,14,22,.72);
-    color:rgba(235,242,255,.9);font-size:20px;line-height:1;cursor:pointer;
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    transition:transform .4s cubic-bezier(.16,1,.3,1),background .3s,border-color .3s;
-  }
-  #wall-close:hover{transform:rotate(90deg);background:rgba(140,180,255,.16);border-color:rgba(160,200,255,.5)}
-  @media (max-width:640px){
-    #wall-close{width:40px;height:40px;top:12px;right:12px;font-size:18px}
-  }
-  @media (max-width:640px){
-    #gallery-btn{width:40px;height:40px;top:12px;right:12px}
-    #gallery-btn svg{width:19px;height:19px}
-  }
 
   #caption{
     position:fixed;top:clamp(18px,5.2vh,52px);left:50%;transform:translateX(-50%);
@@ -169,18 +129,6 @@
     <path class="slash" d="M4 20L20 4"/>
   </svg>
 </button>
-
-<a id="gallery-btn" href="/gallery.html" aria-label="圣诞留言板" title="圣诞留言板">
-  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
-    <path d="M24 5v38"/><path d="M24 11.5l-3 3M24 11.5l3 3M24 36.5l-3-3M24 36.5l3-3"/>
-    <g transform="rotate(60 24 24)"><path d="M24 5v38"/><path d="M24 11.5l-3 3M24 11.5l3 3M24 36.5l-3-3M24 36.5l3-3"/></g>
-    <g transform="rotate(120 24 24)"><path d="M24 5v38"/><path d="M24 11.5l-3 3M24 11.5l3 3M24 36.5l-3-3M24 36.5l3-3"/></g>
-  </svg>
-</a>
-<div id="wall" aria-hidden="true">
-  <button id="wall-close" aria-label="回到圣诞树" title="回到圣诞树">×</button>
-  <iframe id="wall-frame" src="about:blank" title="圣诞照片墙"></iframe>
-</div>
 
 <div id="gate">
   <div class="ring"><i></i></div>
@@ -1031,8 +979,8 @@
       function Y(y) { return oy + y; }
 
       /* --- all six faces covered with a sparkle grid --- */
-      var fN = Math.max(2, Math.min(4, Math.round(size / 0.42)));
-      var szF = 0.050 + 0.012 * size;
+      var fN = Math.max(3, Math.min(6, Math.round(size / 0.29)));
+      var szF = 0.056 + 0.015 * size;
       var fcol = [boxCol[0] * 0.62, boxCol[1] * 0.62, boxCol[2] * 0.62];
       for (var fu = 0; fu <= fN; fu++) {
         for (var fv = 0; fv <= fN; fv++) {
@@ -1049,19 +997,19 @@
       }
 
       /* --- glowing volume: dust filling the box --- */
-      var dustN = Math.round(16 + size * 11);
+      var dustN = Math.round(30 + size * 20);
       var dcol = [boxCol[0] * 0.78, boxCol[1] * 0.78, boxCol[2] * 0.78];
       for (var du = 0; du < dustN; du++) {
         gEmit(V,
           X((Math.random() - 0.5) * w * 0.94, (Math.random() - 0.5) * w * 0.94),
           Y((Math.random() - 0.5) * h * 0.94),
           Z((Math.random() - 0.5) * w * 0.94, (Math.random() - 0.5) * w * 0.94),
-          0.05 + Math.random() * 0.04, kind, dcol);
+          0.058 + Math.random() * 0.05, kind, dcol);
       }
 
       /* --- 12 edges of the box --- */
-      var nE = Math.max(8, Math.round(size / 0.088));
-      var szE = 0.100 + 0.026 * size;
+      var nE = Math.max(12, Math.round(size / 0.060));
+      var szE = 0.105 + 0.030 * size;
       var E = [
         [[-hx, -hy, -hx], [hx, -hy, -hx]], [[hx, -hy, -hx], [hx, -hy, hx]],
         [[hx, -hy, hx], [-hx, -hy, hx]], [[-hx, -hy, hx], [-hx, -hy, -hx]],
@@ -1107,8 +1055,8 @@
       var knotY = hy + 0.03 * size;
       for (var lp = -1; lp <= 1; lp += 2) {
         var cx = lp * LR * 0.72;
-        for (var bi = 0; bi < 18; bi++) {
-          var th = (bi / 18) * Math.PI * 2;
+        for (var bi = 0; bi < 26; bi++) {
+          var th = (bi / 26) * Math.PI * 2;
           var lx = cx + LR * Math.cos(th) * (lp > 0 ? 1 : -1) * 0.95;
           var ly = knotY + LR2 * Math.sin(th) + 0.16 * size;
           var lz = Math.sin(th) * 0.10 * size;
@@ -1116,7 +1064,7 @@
         }
       }
       /* knot */
-      for (var kn = 0; kn < 9; kn++) {
+      for (var kn = 0; kn < 15; kn++) {
         gEmit(V,
           X((Math.random() - 0.5) * 0.13 * size, (Math.random() - 0.5) * 0.13 * size),
           Y(knotY + (Math.random() - 0.5) * 0.08 * size),
@@ -1134,6 +1082,14 @@
         Math.random(), 2, 0.145, 0.105, 0.055);
       put(GS, x, BASE + h / 2, z, size * 0.95, Math.random(), 2,
         boxCol[0] * 0.20, boxCol[1] * 0.20, boxCol[2] * 0.20);
+      /* sparkle halo hugging each gift */
+      for (var hs = 0; hs < 8; hs++) {
+        var ha = Math.random() * Math.PI * 2;
+        var hrr = size * (0.50 + Math.random() * 0.32);
+        put(GS, x + Math.cos(ha) * hrr, BASE + Math.random() * (h + 0.3), z + Math.sin(ha) * hrr,
+          0.050 + Math.random() * 0.080, Math.random(), 2,
+          boxCol[0] * 0.80 + 0.18, boxCol[1] * 0.80 + 0.18, boxCol[2] * 0.80 + 0.18);
+      }
     }
 
     var RED = [1.00, 0.20, 0.26];
@@ -1493,45 +1449,7 @@
       setTimeout(function () { gateEl.style.display = 'none'; }, 1300);
     }
     gateEl.addEventListener('click', enter);
-
-    /* ============================================================ *
-     *  photo wall overlay — same page, so the music never stops and
-     *  the tree keeps its state when you come back
-     * ============================================================ */
-    var wallEl = document.getElementById('wall');
-    var wallFrame = document.getElementById('wall-frame');
-    var wallBtn = document.getElementById('gallery-btn');
-    var wallClose = document.getElementById('wall-close');
-    var wallOpen = false, wallLoaded = false;
-
-    function openWall(e) {
-      if (e) e.preventDefault();
-      if (!wallSrc) return;
-      if (!wallOpen) {
-        if (!wallLoaded) { wallFrame.src = wallSrc; wallLoaded = true; }
-        wallOpen = true;
-        wallEl.classList.add('on');
-        wallEl.setAttribute('aria-hidden', 'false');
-      }
-    }
-    function closeWall() {
-      if (!wallOpen) return;
-      wallOpen = false;
-      wallEl.classList.remove('on');
-      wallEl.setAttribute('aria-hidden', 'true');
-      if (audio.paused === false) { /* keep playing */ }
-      if (actx && actx.state === 'suspended') actx.resume();
-    }
-    wallBtn.addEventListener('click', openWall);
-
-    /* the message board is a plain page: it works with this computer off */
-    var wallSrc = 'board.html';
-    wallClose.addEventListener('click', closeWall);
-    window.addEventListener('message', function (ev) {
-      if (ev.data && ev.data.type === 'close-wall') closeWall();
-    });
     window.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && wallOpen) { closeWall(); return; }
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); }
     });
 
@@ -1683,16 +1601,6 @@
       var tSec = now * 0.001;
       var dt = last ? Math.min(0.05, tSec - last) : 0.016;
       last = tSec;
-
-      /* the wall covers the canvas: freeze the timeline (so coming back
-         resumes exactly where you left) but keep the music running */
-      if (wallOpen) {
-        if (state !== 'gate' && !soundBtn.classList.contains('off') && audio.volume < 0.55) {
-          audio.volume = Math.min(0.55, audio.volume + dt * 0.55);
-        }
-        requestAnimationFrame(frame);
-        return;
-      }
 
       time += dt;
 

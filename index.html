@@ -479,9 +479,9 @@
       '    col *= (0.72 + 0.55 * tw) * 0.78;',
       '  } else if (aKind < 2.5) {',
       '    /* topper: born at the very end of the assembly */',
-      '    float bt = clamp((uForm - 1.45) / 1.95, 0.0, 1.0);',
+      '    float bt = clamp((uForm - 3.10) / 0.50, 0.0, 1.0);',
       '    float be = bt * bt * (3.0 - 2.0 * bt);',
-      '    size *= 0.03 + be * 1.10;',
+      '    size *= (0.03 + be * 1.10) * (1.0 + 0.30 * sin(be * 3.14159));',
       '    a = be;',
       '  } else if (aKind > 6.5 && aKind < 7.5) {',
       '    /* sparkle aura orbiting the topper */',
@@ -528,11 +528,11 @@
       '  }',
       '',
       '  /* ---- assemble: spiral down out of the sky into place ---- */',
-      '  if (aKind < 2.5 || aKind > 8.5) {',
+      '  if (aKind < 1.5 || aKind > 8.5) {',
       '    float tY = clamp((p.y + 4.0) / 9.4, 0.0, 1.0);',
       '    float delay = tY * 1.60;',
       '    if (aKind > 6.5 && aKind < 7.5) delay = 4.90;',
-      '    else if (aKind > 8.5) delay = 4.30 + aSeed * 0.55;',
+      '    else if (aKind > 8.5) delay = 0.05 + aSeed * 0.30;',
       '    float loc = clamp((uForm - delay) / 1.90, 0.0, 1.0);',
       '    float rise = 1.0 - loc * loc * (3.0 - 2.0 * loc);',
       '    if (rise > 0.0006) {',
@@ -1329,6 +1329,35 @@
       }
     }
 
+    function gatherSparks(count, cx, cy, cz, life) {
+      var palette = [[1.0, 0.94, 0.76], [1.0, 0.84, 0.50], [0.84, 0.92, 1.0], [1.0, 0.99, 0.94]];
+      for (var i = 0; i < count; i++) {
+        var k = bNext;
+        bNext = (bNext + 1) % MAXB;
+        var aa = Math.random() * Math.PI * 2;
+        var el = (Math.random() - 0.5) * 1.1;
+        var r = 1.2 + Math.random() * 2.6;
+        var ux = Math.cos(aa), uz = Math.sin(aa), uy = el;
+        var len = Math.sqrt(ux * ux + uy * uy + uz * uz) || 1;
+        ux /= len; uy /= len; uz /= len;
+        bP[k * 3] = cx + ux * r;
+        bP[k * 3 + 1] = cy + uy * r;
+        bP[k * 3 + 2] = cz + uz * r;
+        var sp = r / life;
+        bV[k * 3] = -ux * sp;
+        bV[k * 3 + 1] = -uy * sp + 4.0;   /* cancels most of the gravity sag */
+        bV[k * 3 + 2] = -uz * sp;
+        bAge[k] = 0;
+        bLife[k] = life * (0.75 + Math.random() * 0.5);
+        bSize[k] = 0.05 + Math.random() * 0.075;
+        bSeed[k] = Math.random();
+        var cp = palette[(Math.random() * palette.length) | 0];
+        bCol[k * 3] = cp[0] * 0.6;
+        bCol[k * 3 + 1] = cp[1] * 0.6;
+        bCol[k * 3 + 2] = cp[2] * 0.6;
+      }
+    }
+
     function doBurst() {
       burstSparks(210);
       burstGifts(12);
@@ -1753,6 +1782,7 @@
     function smoothstep01(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
 
     var burstActive = false;
+    var starGathered = false;
 
     function updateBurst(dt) {
       burstActive = false;
@@ -1988,6 +2018,13 @@
       }
 
       /* ---------- tree particles ---------- */
+      /* the apex condenses out of converging starlight */
+      if (state !== 'gate' && !starGathered && e >= 3.10) {
+        starGathered = true;
+        gatherSparks(150, 0, STAR_Y, 0, 0.62);
+        gatherSparks(60, 0, STAR_Y, 0, 1.05);
+      }
+
       updateBurst(dt);
       gl.uniformMatrix4fv(U.pt.uModel, false, model);
       gl.uniform1f(U.pt.uTime, time);

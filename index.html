@@ -1506,8 +1506,9 @@
 
     function openWall(e) {
       if (e) e.preventDefault();
+      if (!wallSrc) return;
       if (!wallOpen) {
-        if (!wallLoaded) { wallFrame.src = '/gallery.html?embed=1'; wallLoaded = true; }
+        if (!wallLoaded) { wallFrame.src = wallSrc; wallLoaded = true; }
         wallOpen = true;
         wallEl.classList.add('on');
         wallEl.setAttribute('aria-hidden', 'false');
@@ -1523,11 +1524,43 @@
     }
     wallBtn.addEventListener('click', openWall);
 
-    /* on a static host there is no photo-wall backend: hide the button there */
-    fetch('/api/photos', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j || !j.ok) wallBtn.style.display = 'none'; })
-      .catch(function () { wallBtn.style.display = 'none'; });
+    /* The photo wall always talks to THIS computer's backend, so the photos
+       never touch GitHub or any third-party storage. On the public page we
+       reach it through the tunnel; if the PC is off the button hides. */
+    var WALL_FALLBACK = 'https://warren-nil-cancel-physician.trycloudflare.com';
+    var wallApi = '', wallSrc = '';
+
+    /* ?api=<url> lets you repoint the wall at a new backend without redeploying */
+    try {
+      var qs = new URLSearchParams(location.search);
+      if (qs.get('api')) localStorage.setItem('xmas_api', qs.get('api'));
+    } catch (e) {}
+
+    function probeWall(base, done) {
+      fetch(base + '/api/photos', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { done(!!(j && j.ok)); })
+        .catch(function () { done(false); });
+    }
+
+    var wallCandidates = [''];
+    var storedApi = '';
+    try { storedApi = localStorage.getItem('xmas_api') || ''; } catch (e) {}
+    if (storedApi) wallCandidates.push(storedApi);
+    if (WALL_FALLBACK) wallCandidates.push(WALL_FALLBACK);
+
+    (function tryNext(i) {
+      if (i >= wallCandidates.length) { wallBtn.style.display = 'none'; return; }
+      var base = wallCandidates[i];
+      probeWall(base, function (ok) {
+        if (ok) {
+          wallApi = base;
+          wallSrc = (base || '') + '/gallery.html?embed=1';
+        } else {
+          tryNext(i + 1);
+        }
+      });
+    })(0);
     wallClose.addEventListener('click', closeWall);
     window.addEventListener('message', function (ev) {
       if (ev.data && ev.data.type === 'close-wall') closeWall();

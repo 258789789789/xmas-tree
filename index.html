@@ -479,7 +479,7 @@
       '    col *= (0.72 + 0.55 * tw) * 0.78;',
       '  } else if (aKind < 2.5) {',
       '    /* topper: born at the very end of the assembly */',
-      '    float bt = clamp((uForm - 3.62) / 0.46, 0.0, 1.0);',
+      '    float bt = clamp((uForm - 3.28) / 0.20, 0.0, 1.0);',
       '    float be = bt * bt * (3.0 - 2.0 * bt);',
       '    size *= (0.03 + be * 1.10) * (1.0 + 0.30 * sin(be * 3.14159));',
       '    a = be;',
@@ -2019,10 +2019,10 @@
 
       /* ---------- tree particles ---------- */
       /* the apex condenses out of converging starlight */
-      if (state !== 'gate' && !starGathered && e >= 3.62) {
+      if (state !== 'gate' && !starGathered && e >= 3.28) {
         starGathered = true;
-        gatherSparks(150, 0, STAR_Y, 0, 0.62);
-        gatherSparks(60, 0, STAR_Y, 0, 1.05);
+        gatherSparks(150, 0, STAR_Y, 0, 0.34);
+        gatherSparks(60, 0, STAR_Y, 0, 0.52);
       }
 
       updateBurst(dt);

@@ -1896,8 +1896,8 @@
       snow = state === 'gate' ? 0 : clamp01((e - 1.1) / 2.2);
       window.__S = { e: e, rv: revealY, dist: dist, st: state };
 
-      if (state !== 'gate' && e > 3.6 && !soundBtn.classList.contains('off')) {
-        if (audio.volume < userVol) audio.volume = Math.min(userVol, audio.volume + dt * 1.60);
+      if (state !== 'gate' && !soundBtn.classList.contains('off')) {
+        if (audio.volume < userVol) audio.volume = Math.min(userVol, audio.volume + dt * 2.60);
       }
 
       if (analyser) {

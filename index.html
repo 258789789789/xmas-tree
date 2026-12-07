@@ -1657,7 +1657,7 @@
       window.__S = { e: e, rv: revealY, dist: dist, st: state };
 
       if (state !== 'gate' && e < 7 && !soundBtn.classList.contains('off')) {
-        if (audio.volume < 0.85) audio.volume = Math.min(0.85, audio.volume + dt * 0.70);
+        if (audio.volume < 0.85) audio.volume = Math.min(0.85, audio.volume + dt * 1.60);
       }
 
       if (analyser) {

@@ -4,7 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Merry Christmas</title>
+<title>Merry Christmas · 圣诞树</title>
+<meta name="description" content="一棵由星光与雪花粒子组成的圣诞树：龙卷风式入场、银河背景、流星与雪。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Merry Christmas · 圣诞树" />
+<meta property="og:description" content="一棵由星光与雪花粒子组成的圣诞树：龙卷风式入场、银河背景、流星与雪。" />
+<meta property="og:image" content="https://258789789789.github.io/xmas-tree/preview.png" />
+<meta property="og:url" content="https://258789789789.github.io/xmas-tree/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Merry Christmas · 圣诞树" />
+<meta name="twitter:image" content="https://258789789789.github.io/xmas-tree/preview.png" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
 <style>
   :root{
@@ -18,6 +27,21 @@
   canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 
 
+  #gl-note{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;
+    display:none;padding:14px 20px;border-radius:12px;
+    background:rgba(10,14,22,.9);border:1px solid rgba(255,255,255,.14);
+    color:rgba(240,245,255,.85);font-size:13px;letter-spacing:.08em;text-align:center;
+  }
+  #hint{
+    position:fixed;left:50%;top:clamp(122px,18vh,180px);transform:translateX(-50%);
+    z-index:6;pointer-events:none;white-space:nowrap;
+    font-size:10.5px;letter-spacing:.30em;text-indent:.30em;
+    color:rgba(198,214,240,.52);
+    opacity:0;transition:opacity 1.4s ease;
+  }
+  body.lit #hint{opacity:1;transition-delay:5s}
+  body.hint-off #hint{opacity:0;transition:opacity 1.2s ease}
   #caption{
     position:fixed;top:clamp(18px,5.2vh,52px);left:50%;transform:translateX(-50%);
     z-index:5;pointer-events:none;text-align:center;width:min(94vw,980px);
@@ -114,6 +138,8 @@
 </head>
 <body>
 <canvas id="gl"></canvas>
+<div id="gl-note">这个浏览器暂时失去了图形上下文，刷新一下就好。</div>
+<div id="hint">拖动旋转 · 点击树身</div>
 
 <div id="caption">
   <div class="eyebrow">2026 &nbsp;·&nbsp; Holiday Collection</div>
@@ -144,6 +170,12 @@
   'use strict';
 
   var canvas = document.getElementById('gl');
+    canvas.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault();
+      var n = document.getElementById('gl-note');
+      if (n) { n.style.display = 'block'; }
+    }, false);
+    canvas.addEventListener('webglcontextrestored', function () { location.reload(); }, false);
   var gl = canvas.getContext('webgl', {
     alpha: false, antialias: true, depth: false,
     premultipliedAlpha: false, powerPreference: 'high-performance'
@@ -1439,6 +1471,9 @@
     /* ============================================================ *
      *  enter
      * ============================================================ */
+    var REDUCED = false;
+    try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
     function enter() {
       if (state !== 'gate') return;
       state = 'enter';
@@ -1447,6 +1482,13 @@
       body.classList.add('lit');
       startMusic();
       setTimeout(function () { gateEl.style.display = 'none'; }, 1300);
+      if (REDUCED) {
+        /* skip the tornado: land on the finished scene immediately */
+        enterT0 = time - 8.0;
+        gateEl.style.display = 'none';
+        body.classList.add('gone');
+      }
+      setTimeout(function () { body.classList.add('hint-off'); }, 12000);
     }
     gateEl.addEventListener('click', enter);
     window.addEventListener('keydown', function (e) {

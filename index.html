@@ -594,67 +594,6 @@
       '}'
     ].join('\n');
 
-    /* ---------------- gift boxes ---------------- */
-    var VS_GIFT = [
-      'precision highp float;',
-      'attribute vec3 aPos;',
-      'attribute vec3 aNorm;',
-      'attribute vec3 aCol;',
-      'attribute float aGloss;',
-      'uniform mat4 uProj, uView, uModel;',
-      'varying vec3 vW;',
-      'varying vec3 vN;',
-      'varying vec3 vC;',
-      'varying float vG;',
-      'void main(){',
-      '  vec4 w = uModel * vec4(aPos, 1.0);',
-      '  vW = w.xyz;',
-      '  vN = mat3(uModel) * aNorm;',
-      '  vC = aCol;',
-      '  vG = aGloss;',
-      '  gl_Position = uProj * uView * w;',
-      '}'
-    ].join('\n');
-
-    var FS_GIFT = [
-      'precision highp float;',
-      'varying vec3 vW;',
-      'varying vec3 vN;',
-      'varying vec3 vC;',
-      'varying float vG;',
-      'uniform vec3 uEye;',
-      'uniform float uReveal;',
-      'uniform float uAlpha;',
-      'void main(){',
-      '  vec3 n = normalize(vN);',
-      '  if (!gl_FrontFacing) n = -n;',
-      '  vec3 v = normalize(uEye - vW);',
-      '  vec3 L1 = normalize(vec3(0.28, 1.0, 0.55));',
-      '  float key = max(dot(n, L1), 0.0);',
-      '  float fill = max(dot(n, normalize(vec3(-0.70, 0.22, 0.68))), 0.0);',
-      '  float ndv = clamp(dot(n, v), 0.0, 1.0);',
-      '  float fres = pow(1.0 - ndv, 3.0);',
-      '',
-      '  vec3 col = vC * (0.12 + 0.82 * key + 0.26 * fill);',
-      '  vec3 hv = normalize(L1 + v);',
-      '  float spec = pow(max(dot(n, hv), 0.0), 46.0);',
-      '  col += vec3(1.0, 0.94, 0.84) * spec * (0.20 + 0.55 * vG);',
-      '',
-      '  float rimL = max(dot(n, normalize(vec3(-0.62, 0.28, -0.73))), 0.0);',
-      '  float rimR = max(dot(n, normalize(vec3(0.66, 0.16, -0.74))), 0.0);',
-      '  col += vec3(0.20, 0.50, 1.00) * fres * rimL * 0.50;',
-      '  col += vec3(1.00, 0.50, 0.16) * fres * rimR * 0.70;',
-      '',
-      '  col += vC * vG * 0.22;',
-      '',
-      '  float vis = 1.0 - smoothstep(uReveal - 0.55, uReveal + 0.15, vW.y);',
-      '  vis *= uAlpha;',
-      '  col *= vis;',
-      '  if (vis < 0.01) discard;',
-      '  gl_FragColor = vec4(col, vis);',
-      '}'
-    ].join('\n');
-
     var FS_BRIGHT = [
       'precision mediump float;',
       'varying vec2 vUV;',
@@ -703,7 +642,6 @@
 
     var progBG = program(VS_QUAD, FS_BG);
     var progPT = program(VS_PT, FS_PT);
-    var progGift = program(VS_GIFT, FS_GIFT);
     var progBright = program(VS_QUAD, FS_BRIGHT);
     var progBlur = program(VS_QUAD, FS_BLUR);
     var progComp = program(VS_QUAD, FS_COMP);
@@ -711,7 +649,6 @@
     var U = {
       bg: uni(progBG, ['uRes', 'uTime']),
       pt: uni(progPT, ['uProj', 'uView', 'uModel', 'uTime', 'uScale', 'uReveal', 'uSnow', 'uForm', 'uMaxPoint', 'uEyeW', 'uTex', 'uFocus', 'uGain']),
-      gift: uni(progGift, ['uProj', 'uView', 'uModel', 'uEye', 'uReveal', 'uAlpha']),
       bright: uni(progBright, ['uTex']),
       blur: uni(progBlur, ['uTex', 'uDir']),
       comp: uni(progComp, ['uScene', 'uBloom', 'uBloomAmt'])
@@ -728,12 +665,6 @@
       seed: gl.getAttribLocation(progPT, 'aSeed'),
       kind: gl.getAttribLocation(progPT, 'aKind'),
       col: gl.getAttribLocation(progPT, 'aCol')
-    };
-    var A_gift = {
-      pos: gl.getAttribLocation(progGift, 'aPos'),
-      nrm: gl.getAttribLocation(progGift, 'aNorm'),
-      col: gl.getAttribLocation(progGift, 'aCol'),
-      gloss: gl.getAttribLocation(progGift, 'aGloss')
     };
 
     /* ============================================================ *
@@ -1363,6 +1294,19 @@
       burstGifts(12);
     }
 
+    var hitPool = null, projX = 0, projY = 0;
+    function projectPoint(view, proj, wx, wy, wz) {
+      var cx = view[0] * wx + view[4] * wy + view[8] * wz + view[12];
+      var cy = view[1] * wx + view[5] * wy + view[9] * wz + view[13];
+      var cz = view[2] * wx + view[6] * wy + view[10] * wz + view[14];
+      var px = proj[0] * cx + proj[8] * cz;
+      var py = proj[5] * cy + proj[9] * cz;
+      var pw = -cz;
+      if (pw <= 0.01) return false;
+      projX = (px / pw * 0.5 + 0.5) * W / DPR;
+      projY = (0.5 - py / pw * 0.5) * H / DPR;
+      return true;
+    }
     function hitTest(x, y) {
       var best = null, bestD = 1e9;
       for (var i = 0; i < hitTargets.length; i++) {
@@ -1490,7 +1434,7 @@
       return { fb: fb, tex: tex, w: w, h: h, ok: ok };
     }
 
-    var sceneT = null, brightT = null, blurA = null, blurB = null;
+    var sceneT = null, brightT = null, blurA = null, blurB = null, bgT = null;
     var bloomOK = true;
 
     function freeTarget(t) {
@@ -1500,7 +1444,8 @@
       try { if (t.depth) gl.deleteRenderbuffer(t.depth); } catch (e) {}
     }
     function allocTargets(W, H) {
-      freeTarget(sceneT); freeTarget(brightT); freeTarget(blurA); freeTarget(blurB);
+      freeTarget(sceneT); freeTarget(brightT); freeTarget(blurA); freeTarget(blurB); freeTarget(bgT);
+      bgT = makeTarget(Math.max(2, W >> 1), Math.max(2, H >> 1));
       sceneT = makeTarget(W, H, true);
       var qw = Math.max(2, W >> 2), qh = Math.max(2, H >> 2);
       brightT = makeTarget(qw, qh);
@@ -1559,6 +1504,8 @@
       return new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]);
     }
     var M_IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    var M_MIRROR = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * BASE, 0, 1]);
+    var _eye = [0, 0, 0], _center = [0, 0, 0], _up = [0, 1, 0];
 
     /* ============================================================ *
      *  state
@@ -1766,21 +1713,9 @@
     /* ============================================================ *
      *  loop
      * ============================================================ */
-    function bindGiftMesh(vbo, ibo) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-      gl.enableVertexAttribArray(A_gift.pos);
-      gl.vertexAttribPointer(A_gift.pos, 3, gl.FLOAT, false, 40, 0);
-      gl.enableVertexAttribArray(A_gift.nrm);
-      gl.vertexAttribPointer(A_gift.nrm, 3, gl.FLOAT, false, 40, 12);
-      gl.enableVertexAttribArray(A_gift.col);
-      gl.vertexAttribPointer(A_gift.col, 3, gl.FLOAT, false, 40, 24);
-      gl.enableVertexAttribArray(A_gift.gloss);
-      gl.vertexAttribPointer(A_gift.gloss, 1, gl.FLOAT, false, 40, 36);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
-    }
-
     function smoothstep01(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
 
+    var DBG = /[?&]dbg=1/.test(location.search);
     var burstActive = false;
     var starGathered = false;
 
@@ -1856,7 +1791,8 @@
           audio.dataset.resume = '';
           audio.play().catch(function () {});
         }
-        requestAnimationFrame(frame);
+        /* the pending rAF chain resumes by itself; starting another one here
+           would double the render loop on every tab switch */
       }
     });
 
@@ -1894,7 +1830,7 @@
       var camT = clamp01(e / 4.6);
       var dist = state === 'gate' ? D_FAR : (D_FAR + (D_NEAR - D_FAR) * easeOutQuint(camT));
       snow = state === 'gate' ? 0 : clamp01((e - 1.1) / 2.2);
-      window.__S = { e: e, rv: revealY, dist: dist, st: state };
+      if (DBG) window.__S = { e: e, rv: revealY, dist: dist, st: state };
 
       if (state !== 'gate' && !soundBtn.classList.contains('off')) {
         if (audio.volume < userVol) audio.volume = Math.min(userVol, audio.volume + dt * 2.60);
@@ -1919,42 +1855,44 @@
       var camY = 1.35 + Math.sin(time * 0.21) * 0.16;
       var drift = Math.sin(time * 0.13) * 0.30 + Math.sin(time * 0.071 + 2.1) * 0.18;
       var roll = Math.sin(time * 0.09 + 0.7) * 0.020;
-      var eye = [drift, camY + Math.sin(pitch) * 5.2, dist * (1 - Math.abs(pitch) * 0.08)];
+      var eye = _eye; eye[0] = drift; eye[1] = camY + Math.sin(pitch) * 5.2; eye[2] = dist * (1 - Math.abs(pitch) * 0.08);
       var lookY = 0.95 + Math.sin(pitch) * 1.6;
       var aspect = W / H;
       var fov = FOV;
       if (aspect < 1) fov = Math.max(fov, 2 * Math.atan(0.145 / aspect));
       var proj = m4Persp(fov, aspect, 0.1, 200);
-      var view = m4LookAt(eye, [0, lookY, 0], [Math.sin(roll), 1, 0]);
+      _center[1] = lookY; _up[0] = Math.sin(roll);
+      var view = m4LookAt(eye, _center, _up);
       var model = m4RotY(yaw);
       var uScale = (H / 2) / Math.tan(fov / 2);
 
-      /* project the gifts and the topper so a tap can land on them */
-      (function hitTest() {
-        hitTargets.length = 0;
-        function project(wx, wy, wz) {
-          var cx = view[0] * wx + view[4] * wy + view[8] * wz + view[12];
-          var cy = view[1] * wx + view[5] * wy + view[9] * wz + view[13];
-          var cz = view[2] * wx + view[6] * wy + view[10] * wz + view[14];
-          var px = proj[0] * cx + proj[8] * cz;
-          var py = proj[5] * cy + proj[9] * cz;
-          var pw = -cz;
-          if (pw <= 0.01) return null;
-          return [(px / pw * 0.5 + 0.5) * W / DPR, (0.5 - py / pw * 0.5) * H / DPR];
+      /* project the gifts and the topper so a tap can land on them
+         (pooled targets: no per-frame object / array allocation) */
+      if (!hitPool) {
+        hitPool = [{ kind: 'star', x: 0, y: 0, r: 54 }];
+        for (var hp0 = 0; hp0 < GIFT_DEF.length; hp0++) {
+          var gd0 = GIFT_DEF[hp0];
+          hitPool.push({
+            kind: 'gift', x: 0, y: 0, r: Math.max(34, gd0[2] * 26),
+            gx: gd0[0], gy: BASE + gd0[2] * 0.80 * 0.5, gz: gd0[1]
+          });
         }
-        var top = project(0, STAR_Y, 0);
-        if (top) hitTargets.push({ kind: 'star', x: top[0], y: top[1], r: 54 });
-        for (var gi = 0; gi < GIFT_DEF.length; gi++) {
-          var g = GIFT_DEF[gi];
-          var gy = BASE + g[2] * 0.80 * 0.5;
-          var pt = project(g[0], gy, g[1]);
-          if (pt) hitTargets.push({ kind: 'gift', x: pt[0], y: pt[1], r: Math.max(34, g[2] * 26), gx: g[0], gy: gy, gz: g[1] });
+      }
+      hitTargets.length = 0;
+      var hp1 = hitPool[0];
+      if (projectPoint(view, proj, 0, STAR_Y, 0)) {
+        hp1.x = projX; hp1.y = projY; hitTargets.push(hp1);
+      }
+      for (var gi = 1; gi < hitPool.length; gi++) {
+        var hp2 = hitPool[gi];
+        if (projectPoint(view, proj, hp2.gx, hp2.gy, hp2.gz)) {
+          hp2.x = projX; hp2.y = projY; hitTargets.push(hp2);
         }
-      })();
+      }
       window.__HITS = hitTargets;
 
       updateFlyGifts(dt);
-      window.__BURST = { gifts: flyGifts.length, sparks: burstActive, y0: flyGifts.length ? flyGifts[0].y : 0 };
+      if (DBG) window.__BURST = { gifts: flyGifts.length, sparks: burstActive, y0: flyGifts.length ? flyGifts[0].y : 0 };
 
       /* ---------- scene ---------- */
       gl.bindFramebuffer(gl.FRAMEBUFFER, bloomOK ? sceneT.fb : null);
@@ -1965,12 +1903,36 @@
 
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
-      gl.useProgram(progBG);
-      bindQuad(A_quad.bg);
-      gl.uniform2f(U.bg.uRes, W, H);
-      gl.uniform1f(U.bg.uTime, time);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.disableVertexAttribArray(A_quad.bg);
+      if (bgT && bgT.ok) {
+        /* the galaxy is a full-screen fbm shader: draw it at half resolution
+           into bgT, then upsample it into the scene with a plain blit */
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bgT.fb);
+        gl.viewport(0, 0, bgT.w, bgT.h);
+        gl.useProgram(progBG);
+        bindQuad(A_quad.bg);
+        gl.uniform2f(U.bg.uRes, bgT.w, bgT.h);
+        gl.uniform1f(U.bg.uTime, time);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.disableVertexAttribArray(A_quad.bg);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bloomOK ? sceneT.fb : null);
+        gl.viewport(0, 0, W, H);
+        gl.useProgram(progBlur);
+        bindQuad(A_quad.blur);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, bgT.tex);
+        gl.uniform1i(U.blur.uTex, 0);
+        gl.uniform2f(U.blur.uDir, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.disableVertexAttribArray(A_quad.blur);
+      } else {
+        gl.useProgram(progBG);
+        bindQuad(A_quad.bg);
+        gl.uniform2f(U.bg.uRes, W, H);
+        gl.uniform1f(U.bg.uTime, time);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.disableVertexAttribArray(A_quad.bg);
+      }
 
       /* ---------- gifts (particle light boxes) ---------- */
       gl.enable(gl.BLEND);
@@ -1995,8 +1957,7 @@
       drawPoints(gpartVBO, gpartCount, TEX_SPARK);
 
       /* mirrored copy below the base: reads as a reflection on a dark floor */
-      var mirror = new Float32Array([1,0,0,0, 0,-1,0,0, 0,0,1,0, 0, 2 * BASE, 0, 1]);
-      gl.uniformMatrix4fv(U.pt.uView, false, m4Mul(view, mirror));
+      gl.uniformMatrix4fv(U.pt.uView, false, m4Mul(view, M_MIRROR));
       gl.uniform1f(U.pt.uGain, 0.22);
       drawPoints(gpartVBO, gpartCount, TEX_SPARK);
       gl.uniform1f(U.pt.uGain, 1.0);

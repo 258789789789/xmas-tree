@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v3.3 -->
+<!-- Merry Christmas · 星河圣诞树  v3.4 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -34,10 +34,15 @@
   canvas#fx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:3}
 
   #gl-note{
-    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;
-    display:none;padding:14px 20px;border-radius:12px;
-    background:rgba(10,14,22,.9);border:1px solid rgba(255,255,255,.14);
-    color:rgba(240,245,255,.85);font-size:13px;letter-spacing:.08em;text-align:center;
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:25;
+    display:none;padding:16px 22px;border-radius:14px;max-width:84vw;line-height:1.9;
+    background:rgba(10,14,22,.94);border:1px solid rgba(255,255,255,.14);
+    color:rgba(240,245,255,.88);font-size:13px;letter-spacing:.08em;text-align:center;
+  }
+  #gl-note button{
+    display:block;margin:12px auto 0;padding:8px 20px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(244,214,154,.4);background:rgba(244,214,154,.10);
+    color:#ffe9c0;font-size:12px;letter-spacing:.2em;font-family:inherit;
   }
 
   /* ---------- top-left brand ---------- */
@@ -278,13 +283,17 @@
     #topbar{gap:8px;right:14px}
     .round{width:36px;height:36px}
     #foot .meta{font-size:10px;letter-spacing:.24em}
-    #hint{font-size:9px;letter-spacing:.16em}
+    #hint{font-size:9px;letter-spacing:.16em;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 10px);margin-top:0;white-space:nowrap}
     #tools{right:14px;bottom:14px;gap:6px}
     #tools button{width:32px;height:32px;font-size:13px}
     #skip{bottom:92px}
     #card{bottom:104px;padding:16px 18px 12px}
     #card .card-text{font-size:12px}
     .sound-wrap:hover #volwrap{opacity:0;pointer-events:none}
+  }
+  @media (max-width:460px){
+    /* keep the blessing and the floating hint clear of the bottom-right view buttons */
+    #foot{bottom:56px}
   }
 </style>
 </head>
@@ -359,17 +368,56 @@
   'use strict';
 
   var canvas = document.getElementById('gl');
+  var noteEl = document.getElementById('gl-note');
+  var ctxLost = false, ctxLostTimer = 0;
+  var GL_SAFE_LEVEL = 0;
+  try { GL_SAFE_LEVEL = parseInt(sessionStorage.getItem('xmas_gl_safe') || '0', 10) || 0; } catch (e) {}
+
+  function showGLNote(html) {
+    if (!noteEl) return;
+    noteEl.innerHTML = html;
+    noteEl.style.display = 'block';
+    var rb = document.getElementById('glRetry');
+    if (rb) rb.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      ctxLostTimer = 0;
+      try { sessionStorage.setItem('xmas_gl_safe', String(Math.min(2, GL_SAFE_LEVEL + 1))); } catch (er) {}
+      location.reload();
+    });
+  }
+  function markSafeMode() {
+    /* a lost context gets one more lighter reload, never an endless loop */
+    if (GL_SAFE_LEVEL >= 2) return false;
+    GL_SAFE_LEVEL++;
+    try { sessionStorage.setItem('xmas_gl_safe', String(GL_SAFE_LEVEL)); } catch (e) {}
+    return true;
+  }
   canvas.addEventListener('webglcontextlost', function (e) {
     e.preventDefault();
-    var n = document.getElementById('gl-note');
-    if (n) n.style.display = 'block';
+    if (ctxLost) return;
+    ctxLost = true;
+    showGLNote('图形上下文暂时丢失，正在为你恢复…');
+    if (ctxLostTimer) clearTimeout(ctxLostTimer);
+    ctxLostTimer = setTimeout(function () {
+      /* not restored on its own: reload once in a lighter rendering profile */
+      if (markSafeMode()) { location.reload(); }
+      else showGLNote('图形上下文多次丢失<br>请用更轻量的画质重新点亮小屋<br><button id="glRetry" type="button">重新点亮</button>');
+    }, 4000);
   }, false);
-  canvas.addEventListener('webglcontextrestored', function () { location.reload(); }, false);
+  canvas.addEventListener('webglcontextrestored', function () {
+    if (ctxLostTimer) { clearTimeout(ctxLostTimer); ctxLostTimer = 0; }
+    markSafeMode();
+    location.reload();
+  }, false);
+  canvas.addEventListener('webglcontextcreationerror', function (e) {
+    window.__GL_CREATE_ERR = e && e.statusMessage ? e.statusMessage : 'unknown';
+  }, false);
 
-  var gl = canvas.getContext('webgl', {
+  var glOpts = {
     alpha: false, antialias: true, depth: false,
     premultipliedAlpha: false, powerPreference: 'high-performance'
-  });
+  };
+  var gl = canvas.getContext('webgl', glOpts) || canvas.getContext('experimental-webgl', glOpts);
 
   function fatal(msg) {
     window.__TREE_ERR = String(msg);
@@ -381,7 +429,17 @@
     b.addEventListener('click', function () { location.reload(); });
     e.appendChild(b);
   }
-  if (!gl) { fatal('浏览器未启用 WebGL。'); return; }
+  if (!gl) {
+    fatal('浏览器未能创建 WebGL 图形上下文。' + (window.__GL_CREATE_ERR ? '\n' + window.__GL_CREATE_ERR : ''));
+    return;
+  }
+  var MAX_DRAW_DIM = 4096;
+  try {
+    var mts = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+    var mvd = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+    MAX_DRAW_DIM = Math.min(mts, (mvd && mvd.length) ? mvd[0] : 4096, 4096);
+  } catch (e) {}
+  window.__MAX_DRAW_DIM = MAX_DRAW_DIM;
 
   try {
     /* ============================================================ *
@@ -688,14 +746,14 @@
       '    vec3 target = vec3(cos(ang) * rr, -4.0 + tl * 9.0, sin(ang) * rr);',
       '',
       '    float cRnd = fract(aSeed * 7.31 + t0 * 3.7);',
-      '    float cAng = aSeed * 18.8496 + uTime * (0.22 + cRnd * 0.35);',
-      '    float cRad = 6.5 + cRnd * 7.0;',
-      '    float cY = mix(-10.5, 6.5, fract(aSeed * 13.7)) + sin(uTime * 0.5 + cRnd * 6.2831) * 0.5;',
+      '    float cAng = aSeed * 18.8496 + uTime * (0.30 + cRnd * 0.42);',
+      '    float cRad = 7.5 + cRnd * 7.5;',
+      '    float cY = mix(-11.5, 7.0, fract(aSeed * 13.7)) + sin(uTime * 0.5 + cRnd * 6.2831) * 0.5;',
       '    float delayD = 2.05 + t0 * 0.95 + aSeed * 0.35;',
       '    float loc = clamp((uForm - delayD) / 2.5, 0.0, 1.0);',
       '    float le = loc * loc * (3.0 - 2.0 * loc);',
       '    vec3 q = mix(vec3(cos(cAng) * cRad, cY, sin(cAng) * cRad), target, le);',
-      '    float sw = (1.0 - le) * (1.2 + aSeed * 2.0);',
+      '    float sw = (1.0 - le) * (1.8 + aSeed * 2.6);',
       '    float cs = cos(sw), sn = sin(sw);',
       '    q.xz = vec2(q.x * cs - q.z * sn, q.x * sn + q.z * cs);',
       '    q.y += sin(le * 3.14159) * 0.6 * (aSeed - 0.5);',
@@ -1577,8 +1635,8 @@
       var py = proj[5] * cy + proj[9] * cz;
       var pw = -cz;
       if (pw <= 0.01) return false;
-      projX = (px / pw * 0.5 + 0.5) * W / DPR;
-      projY = (0.5 - py / pw * 0.5) * H / DPR;
+      projX = (px / pw * 0.5 + 0.5) * W / pxRatio;
+      projY = (0.5 - py / pw * 0.5) * H / pxRatio;
       return true;
     }
     function hitTest(x, y) {
@@ -1764,10 +1822,22 @@
      *  adaptive quality tiers
      * ============================================================ */
     var TIER_DEFS = {
-      high: { dust: 160000, ss: 2.0,  cap: 2.0,  bgScale: 1.0,  label: '精致' },
-      mid:  { dust: 80000,  ss: 1.15, cap: 1.75, bgScale: 0.75, label: '均衡' },
-      low:  { dust: 36000,  ss: 1.0,  cap: 1.2,  bgScale: 0.5,  label: '流畅' }
+      high: { dust: 160000, ss: 2.0,  cap: 2.0,  bgScale: 1.0,  budget: 4.4e6, label: '精致' },
+      mid:  { dust: 80000,  ss: 1.15, cap: 1.75, bgScale: 0.75, budget: 2.4e6, label: '均衡' },
+      low:  { dust: 36000,  ss: 1.0,  cap: 1.2,  bgScale: 0.5,  budget: 1.5e6, label: '流畅' }
     };
+    /* The canvas is capped by a per-tier pixel budget and by the GPU's own
+       dimension limit, so a 4K / retina display never asks for a canvas that
+       would exhaust GPU memory and lose the WebGL context. */
+    function calcDPRFor(t) {
+      t = t || TIER_DEFS.high;
+      var w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+      var dpr = Math.min(t.cap, (window.devicePixelRatio || 1) * t.ss);
+      var budget = t.budget * (GL_SAFE_LEVEL >= 1 ? 0.75 : 1) * (GL_SAFE_LEVEL >= 2 ? 0.65 : 1);
+      dpr = Math.min(dpr, Math.sqrt(budget / (w * h)));
+      dpr = Math.min(dpr, (MAX_DRAW_DIM || 4096) / Math.max(w, h));
+      return Math.max(0.5, dpr);
+    }
     var qualityMode = 'auto';
     var tierName = 'high';
     var dustDraw = DUST_MAX;
@@ -1790,6 +1860,9 @@
       else if (mobile) tierName = (Math.min(window.screen.width, window.screen.height) < 430 && (navigator.hardwareConcurrency || 4) <= 4) ? 'low' : 'mid';
       else if ((navigator.hardwareConcurrency || 8) <= 4) tierName = 'mid';
       else tierName = 'high';
+      /* after a context loss, always come back in a lighter profile */
+      if (GL_SAFE_LEVEL >= 2) tierName = 'low';
+      else if (GL_SAFE_LEVEL >= 1) tierName = tierName === 'high' ? 'mid' : (tierName === 'mid' ? 'low' : 'low');
       dustDraw = TIER_DEFS[tierName].dust;
       fpsCountScale = tierName === 'low' ? 0.6 : tierName === 'mid' ? 0.4 : 0.25;
       window.__TIER = tierName;
@@ -1799,7 +1872,7 @@
     /* ============================================================ *
      *  state
      * ============================================================ */
-    var DPR = Math.max(1, Math.min(TIER_DEFS[tierName].cap, (window.devicePixelRatio || 1) * TIER_DEFS[tierName].ss));
+    var DPR = calcDPRFor(TIER_DEFS[tierName] || TIER_DEFS.high);
     var FOV = 36 * Math.PI / 180;
     var D_FAR = 46, D_NEAR = 23.0;
 
@@ -2048,8 +2121,7 @@
       return 'high';
     }
     function computeDPR() {
-      var t = TIER_DEFS[tierName] || TIER_DEFS.high;
-      return Math.max(1, Math.min(t.cap, (window.devicePixelRatio || 1) * t.ss));
+      return calcDPRFor(TIER_DEFS[tierName] || TIER_DEFS.high);
     }
     function setTier(name, keepScale) {
       tierName = TIER_DEFS[name] ? name : 'high';
@@ -2487,10 +2559,13 @@
     /* ============================================================ *
      *  resize
      * ============================================================ */
-    var W = 0, H = 0, needAlloc = true;
+    var W = 0, H = 0, needAlloc = true, pxRatio = 1;
     function resize() {
       var w = Math.max(2, Math.floor(window.innerWidth * DPR * renderScale));
       var h = Math.max(2, Math.floor(window.innerHeight * DPR * renderScale));
+      var dimCap = (MAX_DRAW_DIM || 4096);
+      var over = Math.max(w, h) / dimCap;
+      if (over > 1) { w = Math.max(2, Math.floor(w / over)); h = Math.max(2, Math.floor(h / over)); }
       fxResize();
       if (w !== W || h !== H) {
         W = w; H = h;
@@ -2498,7 +2573,9 @@
         canvas.height = H;
         needAlloc = true;
       }
+      pxRatio = W / Math.max(1, window.innerWidth);
       window.__QUALITY = renderScale;
+      window.__DPR = DPR; window.__PX = pxRatio; window.__CANVAS = W + 'x' + H;
     }
     window.addEventListener('resize', function () {
       DPR = computeDPR();
@@ -2684,6 +2761,7 @@
 
     function frame(now) {
       requestAnimationFrame(frame);
+      if (ctxLost) return;
       var tSec = now * 0.001;
       var rawDt = last ? tSec - last : 0.016;
       var dt = Math.min(0.05, rawDt);
@@ -2809,7 +2887,7 @@
       var hp1 = hitPool[0];
       if (projectPoint(view, proj, 0, STAR_Y, 0)) {
         hp1.x = projX; hp1.y = projY;
-        hp1.r = Math.max(56, Math.min(120, 1.15 * uScale / dist / (DPR * renderScale)));
+        hp1.r = Math.max(56, Math.min(130, 1.15 * uScale / dist / Math.max(0.2, pxRatio)));
         hitTargets.push(hp1);
       }
       for (var ghi = 1; ghi < hitPool.length; ghi++) {

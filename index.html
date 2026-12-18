@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v3.4 -->
+<!-- Merry Christmas · 星河圣诞树  v3.5 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -1899,11 +1899,20 @@
      *  audio: one music bed + a small synth for interaction chimes
      * ============================================================ */
     var audio = document.getElementById('music');
+    var plainAudio = null;                       /* fallback element, never routed through WebAudio */
     var soundBtn = document.getElementById('sound');
     var userVol = 0.85;
-    try { var sv = parseFloat(localStorage.getItem('xmas_vol')); if (sv >= 0 && sv <= 1) userVol = sv; } catch (e) {}
-    try { if (localStorage.getItem('xmas_mute') === '1') soundBtn.classList.add('off'); } catch (e) {}
+    try {
+      var sv = parseFloat(localStorage.getItem('xmas_vol'));
+      if (sv > 0.02 && sv <= 1) userVol = sv;    /* 0 (or a broken value) falls back to the default volume */
+      try { localStorage.setItem('xmas_vol', String(userVol)); } catch (e2) {}
+      /* every visit starts with the music on — an old mute must never silence the greeting */
+      localStorage.removeItem('xmas_mute');
+    } catch (e) {}
     var actx = null, analyser = null, freqData = null, level = 0.2, sfxBus = null;
+    var iosLike = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+      (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg/.test(navigator.userAgent));
 
     function ensureAudio() {
       if (actx) return;
@@ -1914,7 +1923,9 @@
         sfxBus = actx.createGain();
         sfxBus.gain.value = 0.85;
         sfxBus.connect(actx.destination);
-        if (location.protocol !== 'file:') {
+        /* Safari / iOS is unreliable when a media element is routed through WebAudio:
+           there the music stays on the plain element and the context is only used for chimes */
+        if (location.protocol !== 'file:' && !iosLike) {
           var src = actx.createMediaElementSource(audio);
           analyser = actx.createAnalyser();
           analyser.fftSize = 256;
@@ -1924,19 +1935,73 @@
           freqData = new Uint8Array(analyser.frequencyBinCount);
         }
       } catch (e) {
-        actx = null; analyser = null;
+        actx = null; analyser = null; sfxBus = null;
       }
+    }
+
+    function playCurrent() {
+      try {
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+
+    function audioIsSilent() {
+      if (!audio) return true;
+      if (audio.error) return true;
+      if (audio.paused) return true;
+      if (audio.currentTime > 0.02) return false;
+      return audio.readyState < 3;
+    }
+
+    /* If the WebAudio routing leaves the element silent, swap to a plain <audio> so the music is never lost. */
+    function fallbackPlainAudio() {
+      if (plainAudio) return;
+      try {
+        var srcUrl = audio.currentSrc || audio.src;
+        if (!srcUrl) return;
+        var na = new Audio(srcUrl);
+        na.loop = true;
+        na.preload = 'auto';
+        na.volume = userVol;
+        try { audio.pause(); } catch (e) {}
+        plainAudio = na;
+        audio = na;           /* volume ramp, toggle and visibility handlers all use this variable */
+        analyser = null; freqData = null;
+        try { na.currentTime = 0; } catch (e) {}
+        playCurrent();
+        window.__AUDIO_FALLBACK = true;
+      } catch (e) {}
     }
 
     function startMusic() {
       ensureAudio();
-      if (actx && actx.state === 'suspended') actx.resume();
+      if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+      audio.muted = false;
       audio.volume = 0;
-      if (!soundBtn.classList.contains('off')) {
-        var p = audio.play();
-        if (p && p.catch) p.catch(function () {});
+      soundBtn.classList.remove('off');
+      playCurrent();
+      /* watchdog: if nothing is audible a moment later, retry with the plain element */
+      clearTimeout(startMusic._wd);
+      startMusic._wd = setTimeout(function () {
+        if (state === 'gate' || soundBtn.classList.contains('off') || plainAudio) return;
+        if (audioIsSilent()) fallbackPlainAudio();
+      }, 1300);
+    }
+
+    /* if the browser blocked the first play, or the audio context was interrupted, the next tap wakes it */
+    function retryMusic() {
+      if (state === 'gate' || soundBtn.classList.contains('off')) return;
+      if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+      if (audio && audio.paused) {
+        if (audio.volume === 0) audio.volume = userVol;
+        playCurrent();
       }
     }
+    window.addEventListener('pointerdown', retryMusic, { passive: true });
+    window.addEventListener('keydown', retryMusic);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) retryMusic(); });
+    if (DBG) window.__AUDIO_STATE = function () { return { t: +audio.currentTime.toFixed(2), v: +audio.volume.toFixed(2), paused: audio.paused, fallback: !!plainAudio, muteOff: soundBtn.classList.contains('off') }; };
 
     /* --- little synth voices --- */
     function sfxReady() { return !!(actx && sfxBus && !audio.paused && !soundBtn.classList.contains('off')); }
@@ -2080,13 +2145,14 @@
       if (actx && actx.state === 'suspended') actx.resume();
       if (audio.paused) {
         soundBtn.classList.remove('off');
-        try { localStorage.setItem('xmas_mute', '0'); } catch (er) {}
+        ensureAudio();
+        if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (er) {} }
+        audio.muted = false;
         if (audio.volume === 0 || state !== 'gate') audio.volume = userVol;
-        audio.play().catch(function () {});
+        playCurrent();
       } else {
         audio.pause();
         soundBtn.classList.add('off');
-        try { localStorage.setItem('xmas_mute', '1'); } catch (er) {}
       }
     });
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v3.2 -->
+<!-- Merry Christmas · 星河圣诞树  v3.3 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -799,7 +799,7 @@
       'void main(){',
       '  vec3 c = texture2D(uTex, vUV).rgb;',
       '  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));',
-      '  float k = smoothstep(0.34, 0.86, l);',
+      '  float k = smoothstep(0.40, 0.93, l);',
       '  gl_FragColor = vec4(c * k, 1.0);',
       '}'
     ].join('\n');
@@ -819,16 +819,23 @@
     ].join('\n');
 
     var FS_COMP = [
-      'precision mediump float;',
+      'precision highp float;',
       'varying vec2 vUV;',
       'uniform sampler2D uScene;',
       'uniform sampler2D uBloom;',
       'uniform float uBloomAmt;',
       'uniform float uFlash;',
+      'uniform vec2 uTexel;',
       'void main(){',
       '  vec3 s = texture2D(uScene, vUV).rgb;',
       '  vec3 b = texture2D(uBloom, vUV).rgb;',
-      '  vec3 c = s + b * uBloomAmt;',
+      '  /* unsharp mask: recover the edge crispness softened by the glow pass */',
+      '  vec3 nb = texture2D(uScene, vUV + vec2(uTexel.x, 0.0)).rgb;',
+      '  nb += texture2D(uScene, vUV - vec2(uTexel.x, 0.0)).rgb;',
+      '  nb += texture2D(uScene, vUV + vec2(0.0, uTexel.y)).rgb;',
+      '  nb += texture2D(uScene, vUV - vec2(0.0, uTexel.y)).rgb;',
+      '  vec3 sharp = s + (s - nb * 0.25) * 0.65;',
+      '  vec3 c = sharp + b * uBloomAmt;',
       '  /* the moment the topper lights: a warm breath of light over the whole scene */',
       '  float fr = length((vUV - vec2(0.5, 0.655)) * vec2(1.0, 1.25));',
       '  c += vec3(1.0, 0.84, 0.58) * uFlash * 0.20 * smoothstep(0.85, 0.0, fr);',
@@ -837,7 +844,7 @@
       '  /* hue-preserving highlight rolloff: bright sparks keep their colour */',
       '  float mx = max(c.r, max(c.g, c.b));',
       '  if (mx > 1.0) c /= mx;',
-      '  c += (fract(sin(dot(vUV, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.006;',
+      '  c += (fract(sin(dot(vUV, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.003;',
       '  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);',
       '}'
     ].join('\n');
@@ -853,7 +860,7 @@
       pt: uni(progPT, ['uProj', 'uView', 'uModel', 'uTime', 'uScale', 'uSnow', 'uForm', 'uMaxPoint', 'uEyeW', 'uTex', 'uFocus', 'uGain', 'uMouse', 'uMouseF', 'uFlash']),
       bright: uni(progBright, ['uTex']),
       blur: uni(progBlur, ['uTex', 'uDir']),
-      comp: uni(progComp, ['uScene', 'uBloom', 'uBloomAmt', 'uFlash'])
+      comp: uni(progComp, ['uScene', 'uBloom', 'uBloomAmt', 'uFlash', 'uTexel'])
     };
     var A_quad = {
       bg: gl.getAttribLocation(progBG, 'aXY'),
@@ -889,7 +896,7 @@
     }
 
     /* 4-point sparkle */
-    var TEX_SPARK = makeTexture(128, function (ctx, s) {
+    var TEX_SPARK = makeTexture(256, function (ctx, s) {
       var h = s / 2;
       ctx.save();
       ctx.translate(h, h);
@@ -943,7 +950,7 @@
     });
 
     /* 6-arm snowflake */
-    var TEX_FLAKE = makeTexture(160, function (ctx, s) {
+    var TEX_FLAKE = makeTexture(256, function (ctx, s) {
       var h = s / 2;
       ctx.save();
       ctx.translate(h, h);
@@ -991,7 +998,7 @@
     });
 
     /* soft dot for falling snow */
-    var TEX_GLOW = makeTexture(64, function (ctx, s) {
+    var TEX_GLOW = makeTexture(128, function (ctx, s) {
       var h = s / 2;
       var g = ctx.createRadialGradient(h, h, 0, h, h, h);
       g.addColorStop(0.00, 'rgba(255,255,255,1.00)');
@@ -1004,7 +1011,7 @@
     });
 
     /* five-point topper star */
-    var TEX_STAR5 = makeTexture(256, function (ctx, s) {
+    var TEX_STAR5 = makeTexture(512, function (ctx, s) {
       var h = s / 2;
       ctx.save();
       ctx.translate(h, h);
@@ -1029,7 +1036,7 @@
     });
 
     /* soft warm halo behind the topper */
-    var TEX_HALO = makeTexture(128, function (ctx, s) {
+    var TEX_HALO = makeTexture(256, function (ctx, s) {
       var h = s / 2;
       var g = ctx.createRadialGradient(h, h, 0, h, h, h);
       g.addColorStop(0.00, 'rgba(255,240,212,0.85)');
@@ -1042,7 +1049,7 @@
     });
 
     /* long soft rays for the topper */
-    var TEX_RAYS = makeTexture(256, function (ctx, s) {
+    var TEX_RAYS = makeTexture(384, function (ctx, s) {
       var h = s / 2;
       ctx.save();
       ctx.translate(h, h);
@@ -1689,7 +1696,9 @@
     }
     function allocTargets(W, H) {
       freeTarget(sceneT); freeTarget(brightT); freeTarget(blurA); freeTarget(blurB); freeTarget(bgT);
-      bgT = makeTarget(Math.max(2, W >> 1), Math.max(2, H >> 1));
+      var tq = TIER_DEFS[tierName] || TIER_DEFS.high;
+      if (tq.bgScale >= 0.999) bgT = null;
+      else bgT = makeTarget(Math.max(2, Math.round(W * tq.bgScale)), Math.max(2, Math.round(H * tq.bgScale)));
       sceneT = makeTarget(W, H, true);
       var qw = Math.max(2, W >> 2), qh = Math.max(2, H >> 2);
       brightT = makeTarget(qw, qh);
@@ -1755,9 +1764,9 @@
      *  adaptive quality tiers
      * ============================================================ */
     var TIER_DEFS = {
-      high: { dust: 160000, dprCap: 2.0, label: '精致' },
-      mid:  { dust: 80000,  dprCap: 1.5, label: '均衡' },
-      low:  { dust: 36000,  dprCap: 1.15, label: '流畅' }
+      high: { dust: 160000, ss: 2.0,  cap: 2.0,  bgScale: 1.0,  label: '精致' },
+      mid:  { dust: 80000,  ss: 1.15, cap: 1.75, bgScale: 0.75, label: '均衡' },
+      low:  { dust: 36000,  ss: 1.0,  cap: 1.2,  bgScale: 0.5,  label: '流畅' }
     };
     var qualityMode = 'auto';
     var tierName = 'high';
@@ -1790,7 +1799,7 @@
     /* ============================================================ *
      *  state
      * ============================================================ */
-    var DPR = Math.min(TIER_DEFS[tierName].dprCap, window.devicePixelRatio || 1);
+    var DPR = Math.max(1, Math.min(TIER_DEFS[tierName].cap, (window.devicePixelRatio || 1) * TIER_DEFS[tierName].ss));
     var FOV = 36 * Math.PI / 180;
     var D_FAR = 46, D_NEAR = 23.0;
 
@@ -2039,9 +2048,8 @@
       return 'high';
     }
     function computeDPR() {
-      var dpr = Math.min(TIER_DEFS[tierName].dprCap, window.devicePixelRatio || 1);
-      if (window.innerWidth < 860) dpr = Math.min(dpr, 1.5);
-      return dpr;
+      var t = TIER_DEFS[tierName] || TIER_DEFS.high;
+      return Math.max(1, Math.min(t.cap, (window.devicePixelRatio || 1) * t.ss));
     }
     function setTier(name, keepScale) {
       tierName = TIER_DEFS[name] ? name : 'high';
@@ -2049,6 +2057,7 @@
       DPR = computeDPR();
       if (!keepScale) renderScale = 1.0;
       window.__TIER = tierName; window.__DUST = dustDraw; window.__QUALITY = renderScale;
+      needAlloc = true;
       resize();
     }
     function applyQuality(q) {
@@ -2136,13 +2145,14 @@
       keys.forEach(function (name) {
         var col = FX_COLORS[name];
         ['star', 'flake', 'dot'].forEach(function (shape) {
-          var s = 64, c = document.createElement('canvas');
+          var s = 128, c = document.createElement('canvas');
           c.width = c.height = s;
           var x = c.getContext('2d');
           x.translate(s / 2, s / 2);
+          x.scale(2, 2);
           x.globalCompositeOperation = 'lighter';
           x.shadowColor = col;
-          x.shadowBlur = 10;
+          x.shadowBlur = 6;
           x.fillStyle = col; x.strokeStyle = col;
           if (shape === 'star') {
             x.beginPath();
@@ -2175,7 +2185,7 @@
       });
     }
     function fxResize() {
-      fdpr = Math.min(2, window.devicePixelRatio || 1);
+      fdpr = Math.min(2.5, window.devicePixelRatio || 1);
       fw = Math.max(2, window.innerWidth); fh = Math.max(2, window.innerHeight);
       fx.width = Math.floor(fw * fdpr); fx.height = Math.floor(fh * fdpr);
       fctx.setTransform(fdpr, 0, 0, fdpr, 0, 0);
@@ -2584,7 +2594,7 @@
     /* ============================================================ *
      *  adaptive quality + background pause
      * ============================================================ */
-    var fpsAcc = 0, fpsFrames = 0, degradeCooldown = 0;
+    var fpsAcc = 0, fpsFrames = 0, degradeCooldown = 0, lowSamples = 0, goodSamples = 0, lastDegradeAt = -99;
     var crystalPlayed = false, starChimed = false, starGathered = false;
 
     document.addEventListener('visibilitychange', function () {
@@ -2602,7 +2612,8 @@
     function maybeDegrade(avg) {
       if (qualityMode !== 'auto' || state !== 'play') return;
       if (time < degradeCooldown) return;
-      degradeCooldown = time + 2.2;
+      degradeCooldown = time + 3.0;
+      lastDegradeAt = time;
       if (tierName === 'high') { setTier('mid', true); }
       else if (renderScale > 0.72) { renderScale = Math.max(0.70, renderScale - 0.14); resize(); }
       else if (tierName === 'mid') { setTier('low', true); }
@@ -2689,7 +2700,16 @@
       if (fpsAcc >= 1.8) {
         var avg = fpsFrames / fpsAcc;
         window.__FPSAVG = +avg.toFixed(1);
-        if (avg < 42) maybeDegrade(avg);
+        if (avg < 40) {
+          lowSamples++; goodSamples = 0;
+          if (lowSamples >= 2) { lowSamples = 0; maybeDegrade(avg); }
+        } else if (avg > 56) {
+          lowSamples = 0; goodSamples++;
+          if (goodSamples >= 4 && qualityMode === 'auto' && state === 'play' && renderScale < 0.999 && time - lastDegradeAt > 18) {
+            renderScale = Math.min(1.0, renderScale + 0.07);
+            resize(); window.__QUALITY = renderScale; goodSamples = 0;
+          }
+        } else { lowSamples = 0; goodSamples = 0; }
         fpsAcc = 0; fpsFrames = 0;
       }
 
@@ -2912,7 +2932,7 @@
       drawPoints(auraVBO, auraCount, TEX_SPARK);
       if (burstActive) drawPoints(bpartVBO, MAXB, TEX_SPARK);
 
-      var bloomAmt = 1.0 + pulse * 0.5 + flash * 0.95;
+      var bloomAmt = 0.90 + pulse * 0.45 + flash * 0.95;
 
       if (!bloomOK) { requestAnimationFrame(frame); return; }
 
@@ -2962,6 +2982,7 @@
       gl.uniform1i(U.comp.uBloom, 1);
       gl.uniform1f(U.comp.uBloomAmt, bloomAmt);
       gl.uniform1f(U.comp.uFlash, flash);
+      gl.uniform2f(U.comp.uTexel, 1 / W, 1 / H);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.activeTexture(gl.TEXTURE0);
 

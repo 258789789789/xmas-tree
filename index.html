@@ -1,18 +1,19 @@
 <!DOCTYPE html>
+<!-- Merry Christmas · 星河圣诞树  v3.1  ·  星河 / 雪境 双主题 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Merry Christmas · 圣诞树</title>
-<meta name="description" content="一件悬浮在宇宙中的圣诞艺术作品：由数十万级金、冰蓝、银白粒子汇聚而成的螺旋圣诞树，可拖动、可触碰、可许愿。" />
+<title>Merry Christmas · 星河圣诞树</title>
+<meta name="description" content="一棵悬浮在宇宙中的镂空螺旋圣诞树：金、冰蓝、银白粒子汇聚流动，可拆礼盒、可向流星许愿，星河 / 雪境双主题。" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Merry Christmas · 圣诞树" />
+<meta property="og:title" content="Merry Christmas · 星河圣诞树" />
 <meta property="og:description" content="金、冰蓝与银白的星光汇聚成一棵圣诞树。拖动旋转，点击树身、星星与礼盒，发现不同的惊喜。" />
 <meta property="og:image" content="https://258789789789.github.io/xmas-tree/preview.png" />
 <meta property="og:url" content="https://258789789789.github.io/xmas-tree/" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Merry Christmas · 圣诞树" />
+<meta name="twitter:title" content="Merry Christmas · 星河圣诞树" />
 <meta name="twitter:image" content="https://258789789789.github.io/xmas-tree/preview.png" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
 <style>
@@ -268,6 +269,23 @@
   #err button{padding:9px 22px;border-radius:999px;border:1px solid rgba(207,216,255,.35);background:rgba(207,216,255,.06);
     color:#dfe6ff;cursor:pointer;font:inherit;letter-spacing:.2em}
 
+  #themeBtn svg{width:17px;height:17px;fill:none;stroke:rgba(240,245,255,.82);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  #themeBtn.on{background:rgba(140,195,255,.18);border-color:rgba(170,215,255,.5)}
+  /* ---------- snow-night theme: ice blue + silver white ---------- */
+  body.snow-theme #brand .eyebrow{color:rgba(176,220,255,.82)}
+  body.snow-theme #brand h1{text-shadow:0 0 38px rgba(140,200,255,.36)}
+  body.snow-theme #brand .sub{color:rgba(188,214,246,.64)}
+  body.snow-theme .round:hover{background:rgba(140,200,255,.18);border-color:rgba(170,220,255,.55)}
+  body.snow-theme .switch.on{background:rgba(150,205,255,.26);border-color:rgba(160,215,255,.55)}
+  body.snow-theme .switch.on::after{background:#dbefff}
+  body.snow-theme .seg button.on{background:rgba(150,205,255,.24);color:#e3f3ff}
+  body.snow-theme #card{border-color:rgba(160,215,255,.34)}
+  body.snow-theme #card .card-eyebrow{color:rgba(168,216,255,.82)}
+  body.snow-theme #cardClose{background:rgba(160,215,255,.10);border-color:rgba(160,215,255,.38);color:rgba(226,243,255,.9)}
+  body.snow-theme #cardClose:hover{background:rgba(160,215,255,.20);border-color:rgba(160,215,255,.6)}
+  body.snow-theme #skip:hover{border-color:rgba(160,215,255,.5)}
+  body.snow-theme #foot .meta{color:rgba(228,241,255,.86)}
+
   /* small screens are hidden in the top bar/hover slider */
   @media (max-width:720px){
     #brand{max-width:74vw}
@@ -310,12 +328,16 @@
     </button>
     <div id="volwrap"><input class="volume" id="vol" type="range" min="0" max="100" value="85" aria-label="音量"></div>
   </div>
+  <button class="round" id="themeBtn" aria-label="切换星河 / 雪境主题" title="星河 / 雪境" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M10 4.6l2 1.9 2-1.9M10 19.4l2-1.9 2 1.9M4.6 9.4l2.6.6-.4-2.6M19.4 14.6l-2.6-.6.4 2.6M4.6 14.6l2.6-.6-.4 2.6M19.4 9.4l-2.6.6.4-2.6"/></g></svg>
+  </button>
   <button class="round" id="settingsBtn" aria-label="设置" aria-expanded="false">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
   </button>
   <div id="settings" role="dialog" aria-label="设置">
     <div class="row"><span>自动旋转</span><button class="switch on" id="setSpin" aria-label="自动旋转"></button></div>
     <div class="row"><span>画质</span><div class="seg" id="setQuality"><button data-q="auto" class="on">自动</button><button data-q="high">精致</button><button data-q="low">流畅</button></div></div>
+    <div class="row"><span>雪景模式</span><button class="switch" id="setSnow" aria-label="雪景模式"></button></div>
     <div class="row"><span>音量</span><input class="volume" id="vol2" type="range" min="0" max="100" value="85" aria-label="音量"></div>
     <div class="row"><span>减少动态</span><button class="switch" id="setRm" aria-label="减少动态"></button></div>
     <p class="tips">拖动旋转 · 滚轮缩放<br>点击树身、星星与礼盒，发现不同的惊喜</p>
@@ -444,6 +466,7 @@
       'uniform float uTime;',
       'uniform float uFade;',
       'uniform vec2 uMouse;',
+      'uniform float uTheme;',
       '',
       'float hash21(vec2 p){',
       '  p = fract(p * vec2(123.34, 456.21));',
@@ -567,6 +590,13 @@
       '  vec2 f = (uv - vec2(0.5, 0.140)) * vec2(ar * 2.0, 1.0);',
       '  col += vec3(0.030, 0.040, 0.058) * exp(-dot(f, f) * 6.0);',
       '',
+      '  /* ---- snow-night theme: a colder sky with a quiet aurora veil ---- */',
+      '  vec3 snowSky = col * vec3(0.62, 0.84, 1.06) + vec3(0.010, 0.022, 0.046) * (0.35 + 0.65 * band + 0.30 * cloud);',
+      '  float au1 = fbm(vec2(along * 1.25 + uTime * 0.045, across * 2.1 - uTime * 0.024));',
+      '  float rib = exp(-pow(abs(across + 0.20 + 0.09 * sin(along * 2.4 + uTime * 0.11)) / 0.070, 2.0));',
+      '  snowSky += vec3(0.10, 0.34, 0.62) * rib * smoothstep(0.30, 0.80, au1) * 0.30;',
+      '  col = mix(col, snowSky, uTheme);',
+      '',
       '  /* vignette + grain */',
       '  float v = smoothstep(1.30, 0.10, length(uv - 0.5));',
       '  col *= 0.55 + 0.45 * v;',
@@ -596,6 +626,7 @@
       'uniform vec3 uMouse;',
       'uniform float uMouseF;',
       'uniform float uFlash;',
+      'uniform float uTheme;',
       'varying vec3 vCol;',
       'varying float vA;',
       'varying float vRot;',
@@ -642,6 +673,15 @@
       '    p.z += cos(uTime * 0.14 + aSeed * 6.0) * 0.55;',
       '    col *= 0.55 + 0.45 * tw;',
       '    a = uSnow * (0.32 + 0.40 * tw);',
+      '  } else if (k < 5.5) {',
+      '    /* snow-night theme: the extra quiet snowfall */',
+      '    float par5 = clamp(0.50 + (p.z + 20.0) * 0.018, 0.45, 1.35);',
+      '    float sp5 = (0.34 + aSeed * 0.62) * par5;',
+      '    p.y = 14.0 - mod(p.y * 20.0 + uTime * sp5, 20.0);',
+      '    p.x += sin(uTime * (0.18 + aSeed * 0.12) + aSeed * 9.0) * (1.1 + aSeed * 1.0);',
+      '    p.z += cos(uTime * 0.15 + aSeed * 6.0) * 0.6;',
+      '    col *= 0.60 + 0.40 * tw;',
+      '    a = uSnow * uTheme * (0.24 + 0.32 * tw);',
       '  } else if (k < 7.5) {',
       '    /* aura orbiting the topper */',
       '    float ab = clamp((uForm - 6.35 - aSeed * 0.55) / 1.0, 0.0, 1.0);',
@@ -761,6 +801,11 @@
       '  }',
       '',
       '  /* depth of field: off-focus particles swell into soft cooled bokeh */',
+      '  /* ---- snow theme: pull every colour toward ice-blue / silver-white ---- */',
+      '  float lum0 = dot(col, vec3(0.30, 0.58, 0.12));',
+      '  vec3 cold = mix(vec3(0.42, 0.72, 1.05), vec3(0.86, 0.95, 1.06), smoothstep(0.18, 0.90, lum0));',
+      '  col = mix(col, cold * (0.34 + 0.62 * lum0), uTheme * 0.86);',
+      '',
       '  float distZ = -mv.z;',
       '  float coc = clamp(abs(distZ - uFocus) / 9.0, 0.0, 1.0);',
       '  coc = coc * coc;',
@@ -824,13 +869,17 @@
       'uniform sampler2D uBloom;',
       'uniform float uBloomAmt;',
       'uniform float uFlash;',
+      'uniform float uTheme;',
       'void main(){',
       '  vec3 s = texture2D(uScene, vUV).rgb;',
       '  vec3 b = texture2D(uBloom, vUV).rgb;',
       '  vec3 c = s + b * uBloomAmt;',
       '  /* the moment the topper lights: a warm breath of light over the whole scene */',
       '  float fr = length((vUV - vec2(0.5, 0.655)) * vec2(1.0, 1.25));',
-      '  c += vec3(1.0, 0.84, 0.58) * uFlash * 0.20 * smoothstep(0.85, 0.0, fr);',
+      '  vec3 flashTint = mix(vec3(1.0, 0.84, 0.58), vec3(0.68, 0.87, 1.06), uTheme);',
+      '  c += flashTint * uFlash * 0.20 * smoothstep(0.85, 0.0, fr);',
+      '  /* snow theme: slightly cooler grade with lifted blue shadows */',
+      '  c = mix(c, c * vec3(0.86, 0.95, 1.07) + vec3(0.0, 0.004, 0.012), uTheme * 0.85);',
       '  float vig = smoothstep(0.98, 0.16, length((vUV - 0.5) * vec2(1.0, 0.92)));',
       '  c *= 0.68 + 0.32 * vig;',
       '  /* hue-preserving highlight rolloff: bright sparks keep their colour */',
@@ -848,11 +897,11 @@
     var progComp = program(VS_QUAD, FS_COMP);
 
     var U = {
-      bg: uni(progBG, ['uRes', 'uTime', 'uFade', 'uMouse']),
-      pt: uni(progPT, ['uProj', 'uView', 'uModel', 'uTime', 'uScale', 'uSnow', 'uForm', 'uMaxPoint', 'uEyeW', 'uTex', 'uFocus', 'uGain', 'uMouse', 'uMouseF', 'uFlash']),
+      bg: uni(progBG, ['uRes', 'uTime', 'uFade', 'uMouse', 'uTheme']),
+      pt: uni(progPT, ['uProj', 'uView', 'uModel', 'uTime', 'uScale', 'uSnow', 'uForm', 'uMaxPoint', 'uEyeW', 'uTex', 'uFocus', 'uGain', 'uMouse', 'uMouseF', 'uFlash', 'uTheme']),
       bright: uni(progBright, ['uTex']),
       blur: uni(progBlur, ['uTex', 'uDir']),
-      comp: uni(progComp, ['uScene', 'uBloom', 'uBloomAmt', 'uFlash'])
+      comp: uni(progComp, ['uScene', 'uBloom', 'uBloomAmt', 'uFlash', 'uTheme'])
     };
     var A_quad = {
       bg: gl.getAttribLocation(progBG, 'aXY'),
@@ -1601,6 +1650,17 @@
         rand(0.72, 0.95), rand(0.82, 0.98), 1.0);
     }
 
+    /* extra snowfall that only drifts in under the snow-night theme */
+    var TSNOW = [];
+    for (var ts1 = 0; ts1 < 1500; ts1++) {
+      put(TSNOW, rand(-16, 16), Math.random(), rand(-8, 8), rand(0.08, 0.20), Math.random(), 5,
+        rand(0.66, 0.92), rand(0.84, 0.97), 1.0);
+    }
+    for (var ts2 = 0; ts2 < 70; ts2++) {
+      put(TSNOW, rand(-16, 16), Math.random(), rand(4, 13), rand(0.35, 0.62), Math.random(), 5,
+        rand(0.22, 0.36), rand(0.36, 0.52), rand(0.55, 0.75));
+    }
+
     /* ============================================================ *
      *  GL buffers
      * ============================================================ */
@@ -1616,6 +1676,8 @@
     var flakeCount = FLAKES.length / 9;
     var snowVBO = bufData(SNOW);
     var snowCount = SNOW.length / 9;
+    var tsnowVBO = bufData(TSNOW);
+    var tsnowCount = TSNOW.length / 9;
     var flakeNVBO = bufData(FLAKEN);
     var flakeNCount = FLAKEN.length / 9;
     var starVBO = bufData(STARB);
@@ -1926,6 +1988,9 @@
       tone(329.63, 0.50, 2.4, 0.024, 'triangle');
     }
 
+    var snowTheme = false;
+    try { snowTheme = localStorage.getItem('xmas_theme') === 'snow'; } catch (e) {}
+
     /* ============================================================ *
      *  UI wiring
      * ============================================================ */
@@ -1937,6 +2002,8 @@
     var settingsEl = document.getElementById('settings');
     var setSpin = document.getElementById('setSpin');
     var setRm = document.getElementById('setRm');
+    var themeBtn = document.getElementById('themeBtn');
+    var setSnow = document.getElementById('setSnow');
     var fsBtn = document.getElementById('fs');
     var skipBtn = document.getElementById('skip');
     var cardEl = document.getElementById('card');
@@ -1989,6 +2056,21 @@
       yaw = -0.35; yawVel = 0; pitch = 0; zoom = 1.0;
     });
     setRm.addEventListener('click', function (e) { e.stopPropagation(); setReduced(!reducedMotion); });
+    function setSnowTheme(v, silent) {
+      snowTheme = !!v;
+      body.classList.toggle('snow-theme', snowTheme);
+      themeBtn.classList.toggle('on', snowTheme);
+      themeBtn.setAttribute('aria-pressed', snowTheme ? 'true' : 'false');
+      setSnow.classList.toggle('on', snowTheme);
+      try { localStorage.setItem('xmas_theme', snowTheme ? 'snow' : 'star'); } catch (e) {}
+      window.__THEME = snowTheme;
+      if (!silent) {
+        if (snowTheme) sfxMystery(); else sfxGift();
+      }
+    }
+    themeBtn.addEventListener('click', function (e) { e.stopPropagation(); setSnowTheme(!snowTheme); });
+    setSnow.addEventListener('click', function (e) { e.stopPropagation(); setSnowTheme(!snowTheme); });
+    setSnowTheme(snowTheme, true);
 
     soundBtn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -2104,7 +2186,22 @@
       '愿所有的思念，都在这个冬夜得到回应。',
       '愿这世上所有的相遇，都是久别重逢。'
     ];
-    var giftPick = 0;
+    var BLESS_WISH = [
+      '愿每一份期待，都有星光回应。',
+      '愿你抬头有星光，低头有灯火。',
+      '愿这个冬天，有人为你留一盏灯。',
+      '愿所有奔赴，都有回响。',
+      '愿你被这世界温柔以待。',
+      '愿你所念皆如愿，所行化坦途。',
+      '愿今夜星光，照亮你来年的路。'
+    ];
+    var _lastBless = {};
+    function pickBless(list, key) {
+      var i = (Math.random() * list.length) | 0;
+      if (list.length > 1 && i === _lastBless[key]) i = (i + 1 + ((Math.random() * (list.length - 1)) | 0)) % list.length;
+      _lastBless[key] = i;
+      return list[i];
+    }
 
     /* ============================================================ *
      *  2D overlay: star rain, fireworks, snowflake heart
@@ -2168,7 +2265,7 @@
 
     function fxStarRain() {
       var n = tierName === 'low' ? 160 : tierName === 'mid' ? 240 : 360;
-      var cols = ['gold', 'warm', 'ice', 'silver', 'white'];
+      var cols = snowTheme ? ['ice', 'silver', 'white', 'ice', 'silver', 'warm'] : ['gold', 'warm', 'ice', 'silver', 'white'];
       for (var i = 0; i < n; i++) {
         var c = cols[(Math.random() * cols.length) | 0];
         fxP.push({
@@ -2220,6 +2317,22 @@
         });
       }
     }
+    function fxMeteors() {
+      var cols = snowTheme ? ['ice', 'silver', 'white', 'ice', 'warm'] : ['white', 'warm', 'gold', 'ice', 'silver'];
+      var n = tierName === 'low' ? 5 : 8;
+      for (var i = 0; i < n; i++) {
+        var ang = rand(0.42, 0.62);
+        var sp = rand(700, 1080);
+        var c = cols[(Math.random() * cols.length) | 0];
+        fxP.push({
+          mode: 3, sx: rand(-0.12, 0.72) * fw, sy: rand(-0.06, 0.42) * fh,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          len: rand(150, 280), width: rand(1.8, 3.6), size: rand(20, 42),
+          age: -rand(0, 0.55), life: rand(0.95, 1.55), alpha: rand(0.8, 1.0),
+          rot: 0, vr: 0, spr: FX_SPR[c + '_star']
+        });
+      }
+    }
     function fxTick(dt) {
       if (fxP.length === 0) {
         if (fxWasActive) { fctx.clearRect(0, 0, fw, fh); fxWasActive = false; }
@@ -2263,6 +2376,23 @@
           fctx.rotate(p.rot);
           fctx.drawImage(p.spr, -p.size / 2, -p.size / 2, p.size, p.size);
           fctx.restore();
+        } else if (p.mode === 3) {
+          var k3 = p.age / p.life;
+          var mhx = p.sx + p.vx * p.age, mhy = p.sy + p.vy * p.age;
+          var mfade = Math.min(1, p.age * 9) * (1 - smoothstep01((k3 - 0.7) / 0.3));
+          var msp = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1;
+          var tx = mhx - p.vx / msp * p.len, ty = mhy - p.vy / msp * p.len;
+          var grad = fctx.createLinearGradient(mhx, mhy, tx, ty);
+          grad.addColorStop(0, 'rgba(255,255,255,' + (0.95 * mfade * p.alpha) + ')');
+          grad.addColorStop(0.22, 'rgba(190,225,255,' + (0.55 * mfade * p.alpha) + ')');
+          grad.addColorStop(1, 'rgba(150,205,255,0)');
+          fctx.globalAlpha = 1;
+          fctx.strokeStyle = grad;
+          fctx.lineWidth = p.width;
+          fctx.lineCap = 'round';
+          fctx.beginPath(); fctx.moveTo(mhx, mhy); fctx.lineTo(tx, ty); fctx.stroke();
+          fctx.globalAlpha = mfade * p.alpha;
+          fctx.drawImage(p.spr, mhx - p.size / 2, mhy - p.size / 2, p.size, p.size);
         } else {
           var k2 = clamp01((p.age - p.delay) / p.dur);
           var e2 = k2 < 0.5 ? 4 * k2 * k2 * k2 : 1 - Math.pow(-2 * k2 + 2, 3) / 2;
@@ -2391,12 +2521,15 @@
     var starClickGlow = 0, wishTimer = 0;
     function starWish() {
       if (!wishEl) return;
+      var wishText = wishEl.querySelector('p');
+      if (wishText) wishText.textContent = pickBless(BLESS_WISH, 'wish');
       wishEl.classList.add('on');
       clearTimeout(wishTimer);
       wishTimer = setTimeout(function () { wishEl.classList.remove('on'); }, 4200);
       starClickGlow = Math.min(1.25, starClickGlow + 1.1);
       burstSparksAt(260, 0, STAR_Y, 0, 1.5);
       gatherSparks(120, 0, STAR_Y, 0, 0.55);
+      fxMeteors();
       fxStarRain();
       sfxBell();
     }
@@ -2407,18 +2540,15 @@
       var ty = def[6];
       burstSparksAt(ty === 0 ? 110 : 150, hit.gx, hit.gy, hit.gz, 1.0);
       if (ty === 0) {
-        giftPick++;
-        showCard('A WISH FOR YOU', '来自礼盒的祝福', BLESS_NORMAL[giftPick % BLESS_NORMAL.length], '收下这份心意');
+        showCard('A WISH FOR YOU', '来自礼盒的祝福', pickBless(BLESS_NORMAL, 'n'), '收下这份心意');
         sfxGift();
       } else if (ty === 1) {
-        giftPick++;
-        showCard('STARLIGHT GIFT', '星光礼物', BLESS_STAR[giftPick % BLESS_STAR.length], '接住这束星光');
+        showCard('STARLIGHT GIFT', '星光礼物', pickBless(BLESS_STAR, 's'), '接住这束星光');
         fxFireworks();
         burstGifts(5);
         sfxStarlight();
       } else {
-        giftPick++;
-        showCard('MYSTERY GIFT', '神秘礼物', BLESS_MYSTERY[giftPick % BLESS_MYSTERY.length], '收下这片心意');
+        showCard('MYSTERY GIFT', '神秘礼物', pickBless(BLESS_MYSTERY, 'm'), '收下这片心意');
         fxHeart();
         sfxMystery();
       }
@@ -2619,6 +2749,7 @@
      * ============================================================ */
     var mouseWorldX = 0, mouseWorldY = 0, mouseWorldZ = 0;
     var flash = 0;
+    var themeMix = snowTheme ? 1 : 0;
     var _view = null;
 
     function frame(now) {
@@ -2653,6 +2784,8 @@
       var introFlash = (state !== 'gate' && fs > -0.06) ? Math.exp(-Math.pow(Math.max(0, fs) / 0.58, 2)) : 0;
       starClickGlow *= Math.exp(-dt * 2.1);
       flash = Math.min(1.5, introFlash + starClickGlow);
+      themeMix += ((snowTheme ? 1 : 0) - themeMix) * Math.min(1, dt * 2.2);
+      if (DBG) window.__THEME_MIX = +themeMix.toFixed(3);
 
       if (state !== 'gate' && !starGathered && e >= T_STAR) {
         starGathered = true;
@@ -2776,6 +2909,7 @@
         gl.uniform1f(U.bg.uTime, time);
         gl.uniform1f(U.bg.uFade, bgFade);
         gl.uniform2f(U.bg.uMouse, pmx, pmy);
+        gl.uniform1f(U.bg.uTheme, themeMix);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.disableVertexAttribArray(A_quad.bg);
 
@@ -2796,6 +2930,7 @@
         gl.uniform1f(U.bg.uTime, time);
         gl.uniform1f(U.bg.uFade, bgFade);
         gl.uniform2f(U.bg.uMouse, pmx, pmy);
+        gl.uniform1f(U.bg.uTheme, themeMix);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.disableVertexAttribArray(A_quad.bg);
       }
@@ -2819,6 +2954,7 @@
       gl.uniform3f(U.pt.uMouse, mSmooth[0], mSmooth[1], mSmooth[2]);
       gl.uniform1f(U.pt.uMouseF, mouseF);
       gl.uniform1f(U.pt.uFlash, flash);
+      gl.uniform1f(U.pt.uTheme, themeMix);
 
       /* gifts baked in world space */
       gl.uniformMatrix4fv(U.pt.uModel, false, M_IDENT);
@@ -2851,6 +2987,7 @@
       gl.uniform1f(U.pt.uTime, time);
       gl.uniform1f(U.pt.uGain, 1.0);
       drawPoints(snowVBO, snowCount, TEX_GLOW);
+      drawPoints(tsnowVBO, tsnowCount, TEX_GLOW);
       drawPoints(flakeNVBO, flakeNCount, TEX_FLAKE);
       drawPoints(dustVBO, dustDraw, TEX_SPARK);
       drawPoints(sparkVBO, sparkCount, TEX_SPARK);
@@ -2912,6 +3049,7 @@
       gl.uniform1i(U.comp.uBloom, 1);
       gl.uniform1f(U.comp.uBloomAmt, bloomAmt);
       gl.uniform1f(U.comp.uFlash, flash);
+      gl.uniform1f(U.comp.uTheme, themeMix);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.activeTexture(gl.TEXTURE0);
 
@@ -2926,6 +3064,7 @@
       gl.uniform1f(U.pt.uScale, uScale);
       gl.uniform1f(U.pt.uGain, 1.0);
       gl.uniform1f(U.pt.uFlash, flash);
+      gl.uniform1f(U.pt.uTheme, themeMix);
       gl.uniform1f(U.pt.uForm, state === 'gate' ? 0.0 : e);
       drawPoints(starVBO, starCount2, TEX_STAR5);
     }
@@ -2934,7 +3073,7 @@
     window.__TREE_INFO = {
       DUST_MAX: DUST_MAX, tier: tierName, dustDraw: dustDraw,
       sparks: sparkCount, flakes: flakeCount, snow: snowCount,
-      miniStars: miniCount, maxPoint: MAX_POINT
+      miniStars: miniCount, themeSnow: tsnowCount, maxPoint: MAX_POINT
     };
     var gateLine = document.getElementById('gateLine');
     var gateHint = document.getElementById('gateHint');

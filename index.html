@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v3.6 -->
+<!-- Merry Christmas · 星河圣诞树  v3.7 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -520,7 +520,7 @@
       '}',
       'float fbm(vec2 p){',
       '  float s = 0.0, a = 0.5;',
-      '  for (int i = 0; i < 5; i++) {',
+      '  for (int i = 0; i < 4; i++) {',
       '    s += a * vnoise(p);',
       '    p = p * 2.03 + vec2(17.1, 9.3);',
       '    a *= 0.5;',
@@ -1588,7 +1588,7 @@
     var flyGifts = [];
     function burstGifts(count, power) {
       power = power || 1.0;
-      var cap = tierName === 'low' ? 24 : 44;
+      var cap = tierName === 'low' ? 36 : 64;
       for (var i = 0; i < count; i++) {
         if (flyGifts.length > cap) flyGifts.shift();
         var a = Math.random() * TAU;
@@ -1603,7 +1603,7 @@
           rx: Math.random() * 6.283, ry: Math.random() * 6.283, rz: Math.random() * 6.283,
           vrx: (Math.random() - 0.5) * 10, vry: (Math.random() - 0.5) * 10, vrz: (Math.random() - 0.5) * 10,
           size: big > 0.84 ? 0.72 + Math.random() * 0.28 : 0.30 + Math.random() * 0.42,
-          age: 0, life: 3.3 + Math.random() * 1.1,
+          age: 0, life: 3.0 + Math.random() * 0.9,
           kind: (Math.random() * 4) | 0
         });
       }
@@ -1838,14 +1838,24 @@
     var M_IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
     var M_MIRROR = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * BASE, 0, 1]);
     var _eye = [0, 0, 0], _center = [0, 0, 0], _up = [0, 1, 0];
+    /* fly-gift transform (T * Ry * Rx * S) written into a reusable matrix: no per-gift garbage */
+    var _flyM = new Float32Array(16);
+    function m4Gift(out, x, y, z, rx, ry, k) {
+      var sx = Math.sin(rx), cx = Math.cos(rx), sy = Math.sin(ry), cy = Math.cos(ry);
+      out[0] = cy * k; out[1] = 0; out[2] = -sy * k; out[3] = 0;
+      out[4] = sy * sx * k; out[5] = cx * k; out[6] = cy * sx * k; out[7] = 0;
+      out[8] = sy * cx * k; out[9] = -sx * k; out[10] = cy * cx * k; out[11] = 0;
+      out[12] = x; out[13] = y; out[14] = z; out[15] = 1;
+      return out;
+    }
 
     /* ============================================================ *
      *  adaptive quality tiers
      * ============================================================ */
     var TIER_DEFS = {
-      high: { dust: 160000, ss: 2.0,  cap: 2.0,  bgScale: 1.0,  budget: 4.4e6, label: '精致' },
-      mid:  { dust: 80000,  ss: 1.15, cap: 1.75, bgScale: 0.75, budget: 2.4e6, label: '均衡' },
-      low:  { dust: 36000,  ss: 1.0,  cap: 1.2,  bgScale: 0.5,  budget: 1.5e6, label: '流畅' }
+      high: { dust: 160000, ss: 1.5,  cap: 2.0,  bgScale: 0.75, budget: 3.6e6, label: '精致' },
+      mid:  { dust: 80000,  ss: 1.15, cap: 1.6,  bgScale: 0.6,  budget: 2.2e6, label: '均衡' },
+      low:  { dust: 36000,  ss: 1.0,  cap: 1.15, bgScale: 0.5,  budget: 1.4e6, label: '流畅' }
     };
     /* The canvas is capped by a per-tier pixel budget and by the GPU's own
        dimension limit, so a 4K / retina display never asks for a canvas that
@@ -2224,7 +2234,7 @@
       qBtns.forEach(function (b) { b.classList.toggle('on', b.dataset.q === q); });
       if (q === 'auto') { setTier(detectTier()); }
       else setTier(q);
-      fpsAcc = 0; fpsFrames = 0;
+      fpsAcc = 0; fpsFrames = 0; lowSamples = 0; degradeCooldown = 0; lastDegradeAt = -99;
     }
     qBtns.forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); applyQuality(b.dataset.q); });
@@ -2599,7 +2609,7 @@
       if (p) {
         burstSparksAt(260, p[0], p[1], p[2], 1.1);
         gatherSparks(40, p[0], p[1], p[2], 0.55);
-        var ng = tierName === 'low' ? 10 : (tierName === 'mid' ? 13 : 16);
+        var ng = tierName === 'low' ? 14 : (tierName === 'mid' ? 20 : 24);
         burstGifts(ng, 1.08);
         sfxCrystal();
         window.__LAST_BURST = { x: p[0], y: p[1], z: p[2], t: time };
@@ -2635,7 +2645,7 @@
       } else if (ty === 1) {
         showCard('STARLIGHT GIFT', '星光礼物', pickBless(BLESS_STAR, 's'), '接住这束星光');
         fxFireworks();
-        burstGifts(tierName === 'low' ? 6 : 9, 1.05);
+        burstGifts(tierName === 'low' ? 8 : 12, 1.05);
         sfxStarlight();
       } else {
         showCard('MYSTERY GIFT', '神秘礼物', pickBless(BLESS_MYSTERY, 'm'), '收下这片心意');
@@ -2759,7 +2769,7 @@
     /* ============================================================ *
      *  adaptive quality + background pause
      * ============================================================ */
-    var fpsAcc = 0, fpsFrames = 0, degradeCooldown = 0, lowSamples = 0, goodSamples = 0, lastDegradeAt = -99;
+    var fpsAcc = 0, fpsFrames = 0, degradeCooldown = 0, lowSamples = 0, lastDegradeAt = -99;
     var crystalPlayed = false, starChimed = false, starGathered = false;
 
     document.addEventListener('visibilitychange', function () {
@@ -2777,13 +2787,23 @@
     function maybeDegrade(avg) {
       if (qualityMode !== 'auto' || state !== 'play') return;
       if (time < degradeCooldown) return;
-      degradeCooldown = time + 3.0;
+      degradeCooldown = time + 2.4;
       lastDegradeAt = time;
-      if (tierName === 'high') { setTier('mid', true); }
-      else if (renderScale > 0.72) { renderScale = Math.max(0.70, renderScale - 0.14); resize(); }
-      else if (tierName === 'mid') { setTier('low', true); }
-      else if (renderScale > 0.56) { renderScale = Math.max(0.55, renderScale - 0.12); resize(); }
-      document.body.classList.add('low-power');
+      var changed = false;
+      /* resolution first, density only if that is not enough; never steps back up automatically */
+      if (renderScale > 0.75) {
+        renderScale = Math.max(0.72, renderScale - 0.12); resize(); changed = true;
+      } else if (tierName === 'high') {
+        setTier('mid', true); changed = true;
+      } else if (renderScale > 0.6) {
+        renderScale = Math.max(0.56, renderScale - 0.12); resize(); changed = true;
+      } else if (tierName === 'mid') {
+        setTier('low', true); changed = true;
+      }
+      if (changed) {
+        window.__QUALITY = renderScale;
+        document.body.classList.add('low-power');
+      }
     }
 
     /* ============================================================ *
@@ -2861,21 +2881,17 @@
       if (state === 'enter' && e >= INTRO) finishIntro();
       if (needAlloc) { allocTargets(W, H); needAlloc = false; }
 
-      /* fps watch */
-      fpsAcc += dt; fpsFrames++;
-      if (fpsAcc >= 1.8) {
+      /* fps watch: 1.4s windows measured on real elapsed time; two slow windows in a row step quality down once */
+      fpsAcc += rawDt; fpsFrames++;
+      if (fpsAcc >= 1.4) {
         var avg = fpsFrames / fpsAcc;
         window.__FPSAVG = +avg.toFixed(1);
-        if (avg < 40) {
-          lowSamples++; goodSamples = 0;
+        if (state === 'play' && avg < 46) {
+          lowSamples++;
           if (lowSamples >= 2) { lowSamples = 0; maybeDegrade(avg); }
-        } else if (avg > 56) {
-          lowSamples = 0; goodSamples++;
-          if (goodSamples >= 4 && qualityMode === 'auto' && state === 'play' && renderScale < 0.999 && time - lastDegradeAt > 18) {
-            renderScale = Math.min(1.0, renderScale + 0.07);
-            resize(); window.__QUALITY = renderScale; goodSamples = 0;
-          }
-        } else { lowSamples = 0; goodSamples = 0; }
+        } else {
+          lowSamples = 0;
+        }
         fpsAcc = 0; fpsFrames = 0;
       }
 
@@ -3072,11 +3088,8 @@
         var G = flyGifts[fg];
         var fade = 1.0 - smoothstep01((G.age / G.life - 0.55) / 0.45);
         if (fade <= 0.01) continue;
-        var mm = m4Mul(
-          m4Mul(m4T(G.x, G.y, G.z), m4RotY(G.ry)),
-          m4Mul(m4RX(G.rx), m4S(G.size * fade))
-        );
-        gl.uniformMatrix4fv(U.pt.uModel, false, mm);
+        m4Gift(_flyM, G.x, G.y, G.z, G.rx, G.ry, G.size * fade);
+        gl.uniformMatrix4fv(U.pt.uModel, false, _flyM);
         gl.uniform1f(U.pt.uTime, time + fg * 0.37);
         var flyT = gpartLTypes[G.kind | 0] || gpartLTypes[0];
         drawPoints(flyT.vbo, flyT.count, TEX_SPARK);

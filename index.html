@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v3.5 -->
+<!-- Merry Christmas · 星河圣诞树  v3.6 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -1534,8 +1534,14 @@
       gift(gd[0], gd[1], gd[2], gd[3], gd[4], gd[5]);
     }
 
-    /* local-space template used by the flying gifts */
+    /* local-space templates used by the flying gifts — four festive colours */
     giftParticles(GPART_L, 0, 0.40, 0, 1.0, 0, RED, GOLD, 10);
+    var GPART_L_GREEN = [];
+    giftParticles(GPART_L_GREEN, 0, 0.40, 0, 1.0, 0, GREEN, RIB_GOLD, 10);
+    var GPART_L_ICE = [];
+    giftParticles(GPART_L_ICE, 0, 0.40, 0, 1.0, 0, [0.42, 0.72, 1.0], RIB_SILVER, 10);
+    var GPART_L_VIOLET = [];
+    giftParticles(GPART_L_VIOLET, 0, 0.40, 0, 1.0, 0, [0.74, 0.50, 0.96], RIB_SILVER, 10);
 
     /* ============================================================ *
      *  click burst: sparks + flying gifts
@@ -1580,19 +1586,25 @@
     }
 
     var flyGifts = [];
-    function burstGifts(count) {
+    function burstGifts(count, power) {
+      power = power || 1.0;
+      var cap = tierName === 'low' ? 24 : 44;
       for (var i = 0; i < count; i++) {
-        if (flyGifts.length > 26) flyGifts.shift();
+        if (flyGifts.length > cap) flyGifts.shift();
         var a = Math.random() * TAU;
-        var rr = 2.6 + Math.random() * 1.4;
+        var rr = 2.0 + Math.random() * 1.9;
+        var out = 3.2 + Math.random() * 3.8;
+        var big = Math.random();
         flyGifts.push({
-          x: Math.cos(a) * rr, y: BASE + 0.9 + Math.random() * 1.3, z: Math.sin(a) * rr,
-          vx: Math.cos(a) * (3.4 + Math.random() * 3.0),
-          vy: 6.5 + Math.random() * 4.5,
-          vz: Math.sin(a) * (3.4 + Math.random() * 3.0),
+          x: Math.cos(a) * rr, y: BASE + 0.6 + Math.random() * 2.0, z: Math.sin(a) * rr,
+          vx: Math.cos(a) * out,
+          vy: (6.0 + Math.random() * 5.0) * power,
+          vz: Math.sin(a) * out,
           rx: Math.random() * 6.283, ry: Math.random() * 6.283, rz: Math.random() * 6.283,
-          vrx: (Math.random() - 0.5) * 9, vry: (Math.random() - 0.5) * 9, vrz: (Math.random() - 0.5) * 9,
-          size: 0.32 + Math.random() * 0.46, age: 0, life: 3.4
+          vrx: (Math.random() - 0.5) * 10, vry: (Math.random() - 0.5) * 10, vrz: (Math.random() - 0.5) * 10,
+          size: big > 0.84 ? 0.72 + Math.random() * 0.28 : 0.30 + Math.random() * 0.42,
+          age: 0, life: 3.3 + Math.random() * 1.1,
+          kind: (Math.random() * 4) | 0
         });
       }
     }
@@ -1702,6 +1714,15 @@
     var gpartCount = GPART.length / 9;
     var gpartLVBO = bufData(GPART_L);
     var gpartLCount = GPART_L.length / 9;
+    var gpartLGreenVBO = bufData(GPART_L_GREEN);
+    var gpartLIceVBO = bufData(GPART_L_ICE);
+    var gpartLVioletVBO = bufData(GPART_L_VIOLET);
+    var gpartLTypes = [
+      { vbo: gpartLVBO, count: gpartLCount },
+      { vbo: gpartLGreenVBO, count: GPART_L_GREEN.length / 9 },
+      { vbo: gpartLIceVBO, count: GPART_L_ICE.length / 9 },
+      { vbo: gpartLVioletVBO, count: GPART_L_VIOLET.length / 9 }
+    ];
 
     var bpartVBO = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, bpartVBO);
@@ -2578,7 +2599,8 @@
       if (p) {
         burstSparksAt(260, p[0], p[1], p[2], 1.1);
         gatherSparks(40, p[0], p[1], p[2], 0.55);
-        if (Math.random() < 0.6) burstGifts(2);
+        var ng = tierName === 'low' ? 10 : (tierName === 'mid' ? 13 : 16);
+        burstGifts(ng, 1.08);
         sfxCrystal();
         window.__LAST_BURST = { x: p[0], y: p[1], z: p[2], t: time };
       } else {
@@ -2613,7 +2635,7 @@
       } else if (ty === 1) {
         showCard('STARLIGHT GIFT', '星光礼物', pickBless(BLESS_STAR, 's'), '接住这束星光');
         fxFireworks();
-        burstGifts(5);
+        burstGifts(tierName === 'low' ? 6 : 9, 1.05);
         sfxStarlight();
       } else {
         showCard('MYSTERY GIFT', '神秘礼物', pickBless(BLESS_MYSTERY, 'm'), '收下这片心意');
@@ -3056,7 +3078,8 @@
         );
         gl.uniformMatrix4fv(U.pt.uModel, false, mm);
         gl.uniform1f(U.pt.uTime, time + fg * 0.37);
-        drawPoints(gpartLVBO, gpartLCount, TEX_SPARK);
+        var flyT = gpartLTypes[G.kind | 0] || gpartLTypes[0];
+        drawPoints(flyT.vbo, flyT.count, TEX_SPARK);
         gl.uniform1f(U.pt.uTime, time);
       }
 

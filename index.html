@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v3.7 -->
+<!-- Merry Christmas · 星河圣诞树  v3.8 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -1825,16 +1825,6 @@
       }
       return o;
     }
-    function m4T(x, y, z) {
-      return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
-    }
-    function m4RX(a) {
-      var c = Math.cos(a), s = Math.sin(a);
-      return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]);
-    }
-    function m4S(s) {
-      return new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]);
-    }
     var M_IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
     var M_MIRROR = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * BASE, 0, 1]);
     var _eye = [0, 0, 0], _center = [0, 0, 0], _up = [0, 1, 0];
@@ -1922,7 +1912,6 @@
     var body = document.body;
 
     function easeOutQuint(x) { return 1 - Math.pow(1 - x, 5); }
-    function easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
     function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
     function smoothstep01(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
 
@@ -2162,6 +2151,11 @@
     }
     setRm.classList.toggle('on', reducedMotion);
     if (reducedMotion) setAutoSpin(false);
+    /* follow a live change of the OS "reduce motion" preference too */
+    try {
+      var mqRM = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (mqRM.addEventListener) mqRM.addEventListener('change', function (ev) { if (ev.matches) setReduced(true); });
+    } catch (e) {}
 
     spinBtn.addEventListener('click', function (e) { e.stopPropagation(); setAutoSpin(!autoSpin); });
     setSpin.addEventListener('click', function (e) { e.stopPropagation(); setAutoSpin(!autoSpin); });

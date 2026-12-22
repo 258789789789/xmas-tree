@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v4.0  ·  instanced fly-gifts, gate-side GPU calibration, adaptive quality -->
+<!-- Merry Christmas · 星河圣诞树  v4.1  ·  no cursor-follow visual effects (static sky & particle shell) -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -502,7 +502,6 @@
       'uniform vec2 uRes;',
       'uniform float uTime;',
       'uniform float uFade;',
-      'uniform vec2 uMouse;',
       '',
       'float hash21(vec2 p){',
       '  p = fract(p * vec2(123.34, 456.21));',
@@ -539,8 +538,7 @@
       '  /* ---- the milky way: a tilted band of stars and dust ---- */',
       '  vec2 dir = normalize(vec2(0.86, 0.50));',
       '  vec2 nrm = vec2(-dir.y, dir.x);',
-      '  /* mouse parallax: the far layers only shift a little */',
-      '  vec2 pp = p + uMouse * 0.020;',
+      '  vec2 pp = p;',
       '  float across = dot(pp - vec2(0.0, 0.45), nrm);',
       '  float along = dot(pp - vec2(0.0, 0.45), dir);',
       '',
@@ -560,7 +558,7 @@
       '  col += nebula * band * (0.170 + 0.270 * cloud) * (1.0 - 0.45 * lane);',
       '',
       '  /* the star field of the galaxy: denser along the band */',
-      '  vec2 ps = p + uMouse * 0.045;',
+      '  vec2 ps = p;',
       '  float stars = 0.0;',
       '  for (int i = 0; i < 3; i++) {',
       '    float fi = float(i);',
@@ -577,7 +575,7 @@
       '',
       '  /* faint far stars everywhere, on the nearest parallax plane */',
       '  float farS = 0.0;',
-      '  vec2 q2 = (p + uMouse * 0.070) * 96.0;',
+      '  vec2 q2 = p * 96.0;',
       '  vec2 c2 = floor(q2);',
       '  float h2 = hash21(c2);',
       '  float d2 = exp(-dot(fract(q2) - 0.5, fract(q2) - 0.5) * 90.0);',
@@ -654,8 +652,6 @@
       'uniform vec3 uEyeW;',
       'uniform float uFocus;',
       'uniform float uGain;',
-      'uniform vec3 uMouse;',
-      'uniform float uMouseF;',
       'uniform float uFlash;',
       'uniform float uInst;',
       'varying vec3 vCol;',
@@ -803,18 +799,6 @@
       '  vec4 wp = vec4(p, 1.0);',
       '  if (useModel) wp = uModel * wp;',
       '',
-      '  /* pointer: a soft magnetic lens — repels up close, draws in from further away */',
-      '  if (k > 11.5 && k < 12.5 && uMouseF > 0.001) {',
-      '    vec3 dm = wp.xyz - uMouse;',
-      '    float dl = length(dm);',
-      '    vec3 dirM = dm / max(dl, 0.0001);',
-      '    float nearF = smoothstep(1.25, 0.08, dl);',
-      '    float farF = smoothstep(3.4, 1.3, dl) * (1.0 - nearF);',
-      '    wp.xyz += dirM * (nearF * 1.0 - farF * 0.55) * uMouseF;',
-      '    vec3 tang = vec3(-dirM.z, 0.0, dirM.x);',
-      '    wp.xyz += tang * 0.50 * smoothstep(2.6, 0.2, dl) * uMouseF * (0.6 + aSeed * 0.6);',
-      '  }',
-      '',
       '  vec4 mv = uView * wp;',
       '  gl_Position = uProj * mv;',
       '',
@@ -923,8 +907,8 @@
     var progComp = program(VS_QUAD, FS_COMP);
 
     var U = {
-      bg: uni(progBG, ['uRes', 'uTime', 'uFade', 'uMouse']),
-      pt: uni(progPT, ['uProj', 'uView', 'uModel', 'uTime', 'uScale', 'uSnow', 'uForm', 'uMaxPoint', 'uEyeW', 'uTex', 'uFocus', 'uGain', 'uMouse', 'uMouseF', 'uFlash', 'uInst']),
+      bg: uni(progBG, ['uRes', 'uTime', 'uFade']),
+      pt: uni(progPT, ['uProj', 'uView', 'uModel', 'uTime', 'uScale', 'uSnow', 'uForm', 'uMaxPoint', 'uEyeW', 'uTex', 'uFocus', 'uGain', 'uFlash', 'uInst']),
       bright: uni(progBright, ['uTex']),
       blur: uni(progBlur, ['uTex', 'uDir']),
       comp: uni(progComp, ['uScene', 'uBloom', 'uBloomAmt', 'uFlash', 'uTexel'])
@@ -2541,18 +2525,9 @@
     /* ============================================================ *
      *  pointer state
      * ============================================================ */
-    var mouseNX = 0, mouseNY = 0, mouseTX = 0, mouseTY = 0, mouseActive = false, mouseF = 0;
-    var mouseSmoothX = 0, mouseSmoothY = 0;
     var curView = null, curProj = null, curFov = FOV, curAspect = 1;
-    var mSmooth = [0, 1000, 0];
 
-    function updatePointer(e, active) {
-      mouseTX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      mouseTY = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
-      mouseActive = active !== false;
-    }
     window.addEventListener('pointermove', function (e) {
-      updatePointer(e);
       if (!dragging) return;
       var dx = e.clientX - lastX;
       var dy = e.clientY - lastY;
@@ -2568,10 +2543,8 @@
       }
       dragging = false;
       body.classList.remove('dragging');
-      if (e.pointerType === 'touch') mouseActive = false;
     });
     window.addEventListener('pointercancel', function () { dragging = false; body.classList.remove('dragging'); });
-    canvas.addEventListener('pointerleave', function () { if (!dragging) mouseActive = false; });
 
     canvas.addEventListener('pointerdown', function (e) {
       if (state === 'gate') { enter(); return; }
@@ -2580,7 +2553,6 @@
       lastX = e.clientX; lastY = e.clientY;
       downX = e.clientX; downY = e.clientY;
       downT = time; moved = 0;
-      updatePointer(e);
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     });
     canvas.addEventListener('wheel', function (e) {
@@ -2635,8 +2607,6 @@
         burstGifts(ng, 1.08);
         sfxCrystal();
         window.__LAST_BURST = { x: p[0], y: p[1], z: p[2], t: time };
-      } else {
-        if (mSmooth[1] < 500) burstSparksAt(26, mSmooth[0], mSmooth[1], mSmooth[2], 0.45);
       }
     }
 
@@ -2895,7 +2865,6 @@
     /* ============================================================ *
      *  main loop
      * ============================================================ */
-    var mouseWorldX = 0, mouseWorldY = 0, mouseWorldZ = 0;
     var flash = 0;
     var _view = null;
 
@@ -2982,45 +2951,24 @@
         yaw += yawVel;
       }
 
-      /* smoothed pointer */
-      var mrate = Math.min(1, dt * 4.2);
-      mouseSmoothX += (mouseTX - mouseSmoothX) * mrate;
-      mouseSmoothY += (mouseTY - mouseSmoothY) * mrate;
-      mouseF += ((mouseActive ? 1 : 0) - mouseF) * Math.min(1, dt * 3.5);
-
       var camY = 1.35 + (reducedMotion ? 0 : Math.sin(time * 0.21) * 0.16);
       var drift = reducedMotion ? 0 : Math.sin(time * 0.13) * 0.30 + Math.sin(time * 0.071 + 2.1) * 0.18;
       var roll = reducedMotion ? 0 : Math.sin(time * 0.09 + 0.7) * 0.020;
       var eye = _eye;
-      eye[0] = drift + mouseSmoothX * 0.60;
-      eye[1] = camY + Math.sin(pitch) * 5.2 + mouseSmoothY * 0.38;
+      eye[0] = drift;
+      eye[1] = camY + Math.sin(pitch) * 5.2;
       eye[2] = dist * (1 - Math.abs(pitch) * 0.08);
       var lookY = 0.95 + Math.sin(pitch) * 1.6;
       var aspect = W / H;
       var fov = FOV;
       if (aspect < 1) fov = Math.max(fov, 2 * Math.atan(0.145 / aspect));
       var proj = m4Persp(fov, aspect, 0.1, 220);
-      _center[0] = -mouseSmoothX * 0.26; _center[1] = lookY + mouseSmoothY * 0.22; _center[2] = 0;
+      _center[0] = 0; _center[1] = lookY; _center[2] = 0;
       _up[0] = Math.sin(roll);
       var view = m4LookAt(eye, _center, _up);
       var model = m4RotY(yaw);
       var uScale = (H / 2) / Math.tan(fov / 2);
       curView = view; curFov = fov; curAspect = aspect;
-
-      /* pointer → a point on the plane just in front of the tree */
-      var tanHalf = Math.tan(fov / 2);
-      var rdx = -view[8] + (view[0] * mouseSmoothX * aspect + view[4] * mouseSmoothY) * tanHalf;
-      var rdy = -view[9] + (view[1] * mouseSmoothX * aspect + view[5] * mouseSmoothY) * tanHalf;
-      var rdz = -view[10] + (view[2] * mouseSmoothX * aspect + view[6] * mouseSmoothY) * tanHalf;
-      if (rdz < -0.05 && mouseF > 0.002) {
-        var tHit = (0.35 - eye[2]) / rdz;
-        mouseWorldX = eye[0] + rdx * tHit;
-        mouseWorldY = Math.max(-9.0, Math.min(9.0, eye[1] + rdy * tHit));
-        mouseWorldZ = 0.35 + mouseSmoothX * 0.0;
-        mSmooth[0] = mouseWorldX; mSmooth[1] = mouseWorldY; mSmooth[2] = 0.35;
-      } else {
-        mSmooth[0] = 0; mSmooth[1] = 1000; mSmooth[2] = 0;
-      }
 
       /* project gifts & topper for tapping (pooled: no per-frame garbage) */
       if (!hitPool) {
@@ -3064,7 +3012,6 @@
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       var bgFade = state === 'gate' ? 1.0 : smoothstep01(clamp01(e / 2.0));
-      var pmx = mouseSmoothX, pmy = mouseSmoothY;
       if (bgT && bgT.ok) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, bgT.fb);
         gl.viewport(0, 0, bgT.w, bgT.h);
@@ -3073,7 +3020,6 @@
         gl.uniform2f(U.bg.uRes, bgT.w, bgT.h);
         gl.uniform1f(U.bg.uTime, time);
         gl.uniform1f(U.bg.uFade, bgFade);
-        gl.uniform2f(U.bg.uMouse, pmx, pmy);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.disableVertexAttribArray(A_quad.bg);
 
@@ -3093,7 +3039,6 @@
         gl.uniform2f(U.bg.uRes, W, H);
         gl.uniform1f(U.bg.uTime, time);
         gl.uniform1f(U.bg.uFade, bgFade);
-        gl.uniform2f(U.bg.uMouse, pmx, pmy);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.disableVertexAttribArray(A_quad.bg);
       }
@@ -3114,8 +3059,6 @@
       gl.uniform1f(U.pt.uFocus, dist);
       gl.uniform1f(U.pt.uGain, 1.0);
       gl.uniform1i(U.pt.uTex, 0);
-      gl.uniform3f(U.pt.uMouse, mSmooth[0], mSmooth[1], mSmooth[2]);
-      gl.uniform1f(U.pt.uMouseF, mouseF);
       gl.uniform1f(U.pt.uFlash, flash);
       gl.uniform1f(U.pt.uInst, 0.0);
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v3.9  ·  music: Last Christmas -->
+<!-- Merry Christmas · 星河圣诞树  v4.0  ·  instanced fly-gifts, gate-side GPU calibration, adaptive quality -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -643,6 +643,8 @@
       'attribute float aSeed;',
       'attribute float aKind;',
       'attribute vec3 aCol;',
+      'attribute vec4 aInstA;',
+      'attribute vec4 aInstB;',
       'uniform mat4 uProj, uView, uModel;',
       'uniform float uTime;',
       'uniform float uScale;',
@@ -655,6 +657,7 @@
       'uniform vec3 uMouse;',
       'uniform float uMouseF;',
       'uniform float uFlash;',
+      'uniform float uInst;',
       'varying vec3 vCol;',
       'varying float vA;',
       'varying float vRot;',
@@ -723,7 +726,13 @@
       '    /* gift box particle, local space (the ones flying out) */',
       '    col *= 0.88 + 0.62 * twp;',
       '    size *= 0.86 + 0.40 * twp;',
-      '    useModel = true;',
+      '    if (uInst > 0.5) {',
+      '      vec3 q = p * aInstA.w;',
+      '      q = vec3(q.x, aInstB.z * q.y - aInstB.w * q.z, aInstB.w * q.y + aInstB.z * q.z);',
+      '      p = vec3(aInstB.x * q.x + aInstB.y * q.z, q.y, -aInstB.y * q.x + aInstB.x * q.z) + aInstA.xyz;',
+      '    } else {',
+      '      useModel = true;',
+      '    }',
       '  } else if (k < 11.5) {',
       '    /* sparkles drifting inside the hollow tree */',
       '    float ia = aSeed * 6.2831 + uTime * (0.10 + aSeed * 0.16);',
@@ -915,7 +924,7 @@
 
     var U = {
       bg: uni(progBG, ['uRes', 'uTime', 'uFade', 'uMouse']),
-      pt: uni(progPT, ['uProj', 'uView', 'uModel', 'uTime', 'uScale', 'uSnow', 'uForm', 'uMaxPoint', 'uEyeW', 'uTex', 'uFocus', 'uGain', 'uMouse', 'uMouseF', 'uFlash']),
+      pt: uni(progPT, ['uProj', 'uView', 'uModel', 'uTime', 'uScale', 'uSnow', 'uForm', 'uMaxPoint', 'uEyeW', 'uTex', 'uFocus', 'uGain', 'uMouse', 'uMouseF', 'uFlash', 'uInst']),
       bright: uni(progBright, ['uTex']),
       blur: uni(progBlur, ['uTex', 'uDir']),
       comp: uni(progComp, ['uScene', 'uBloom', 'uBloomAmt', 'uFlash', 'uTexel'])
@@ -933,6 +942,20 @@
       kind: gl.getAttribLocation(progPT, 'aKind'),
       col: gl.getAttribLocation(progPT, 'aCol')
     };
+    var A_inst = { a: gl.getAttribLocation(progPT, 'aInstA'), b: gl.getAttribLocation(progPT, 'aInstB') };
+    var instExt = gl.getExtension('ANGLE_instanced_arrays');
+    if (instExt && (A_inst.a < 0 || A_inst.b < 0)) instExt = null;
+    var INST_MAX = 80;
+    var instGroups = null;
+    if (instExt) {
+      instGroups = [];
+      for (var igInit = 0; igInit < 4; igInit++) {
+        var igBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, igBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, INST_MAX * 8 * 4, gl.DYNAMIC_DRAW);
+        instGroups.push({ buf: igBuf, data: new Float32Array(INST_MAX * 8), n: 0 });
+      }
+    }
 
     /* ============================================================ *
      *  sprite textures
@@ -1877,9 +1900,11 @@
       var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (window.innerWidth < 820 && (navigator.maxTouchPoints || 0) > 1);
       var glr = probeRenderer();
       var soft = /swiftshader|llvmpipe|software|basic render/i.test(glr);
+      var devMem = navigator.deviceMemory || 0;
+      var cores = navigator.hardwareConcurrency || 8;
       if (soft) tierName = 'low';
-      else if (mobile) tierName = (Math.min(window.screen.width, window.screen.height) < 430 && (navigator.hardwareConcurrency || 4) <= 4) ? 'low' : 'mid';
-      else if ((navigator.hardwareConcurrency || 8) <= 4) tierName = 'mid';
+      else if (mobile) tierName = ((devMem > 0 && devMem <= 4) || (Math.min(window.screen.width, window.screen.height) < 400 && cores <= 4)) ? 'low' : 'mid';
+      else if (cores <= 4 || (devMem > 0 && devMem <= 4)) tierName = 'mid';
       else tierName = 'high';
       /* after a context loss, always come back in a lighter profile */
       if (GL_SAFE_LEVEL >= 2) tierName = 'low';
@@ -2206,9 +2231,11 @@
       var ua = navigator.userAgent || '';
       var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (window.innerWidth < 820 && (navigator.maxTouchPoints || 0) > 1);
       var glr = probeRenderer();
+      var devMem = navigator.deviceMemory || 0;
+      var cores = navigator.hardwareConcurrency || 8;
       if (/swiftshader|llvmpipe|software|basic render/i.test(glr)) return 'low';
-      if (mobile) return (Math.min(window.screen.width, window.screen.height) < 430 && (navigator.hardwareConcurrency || 4) <= 4) ? 'low' : 'mid';
-      if ((navigator.hardwareConcurrency || 8) <= 4) return 'mid';
+      if (mobile) return ((devMem > 0 && devMem <= 4) || (Math.min(window.screen.width, window.screen.height) < 400 && cores <= 4)) ? 'low' : 'mid';
+      if (cores <= 4 || (devMem > 0 && devMem <= 4)) return 'mid';
       return 'high';
     }
     function computeDPR() {
@@ -2229,6 +2256,7 @@
       if (q === 'auto') { setTier(detectTier()); }
       else setTier(q);
       fpsAcc = 0; fpsFrames = 0; lowSamples = 0; degradeCooldown = 0; lastDegradeAt = -99;
+      perfElapsed = 0; gateSteps = 0; gateCalibrated = (state === 'gate');
     }
     qBtns.forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); applyQuality(b.dataset.q); });
@@ -2683,7 +2711,7 @@
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     }
-    function drawPoints(vbo, count, tex) {
+    function bindPointAttribs(vbo, tex) {
       gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
       gl.enableVertexAttribArray(A_pt.pos);
       gl.vertexAttribPointer(A_pt.pos, 3, gl.FLOAT, false, 36, 0);
@@ -2697,7 +2725,15 @@
       gl.vertexAttribPointer(A_pt.col, 3, gl.FLOAT, false, 36, 24);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, tex);
+    }
+    function drawPoints(vbo, count, tex) {
+      bindPointAttribs(vbo, tex);
+      if (gl.isContextLost && gl.isContextLost()) return;
       gl.drawArrays(gl.POINTS, 0, count);
+    }
+    function drawPointsInstanced(vbo, count, instances, tex) {
+      bindPointAttribs(vbo, tex);
+      instExt.drawArraysInstancedANGLE(gl.POINTS, 0, count, instances);
     }
 
     /* ============================================================ *
@@ -2764,6 +2800,7 @@
      *  adaptive quality + background pause
      * ============================================================ */
     var fpsAcc = 0, fpsFrames = 0, degradeCooldown = 0, lowSamples = 0, lastDegradeAt = -99;
+    var perfElapsed = 0, gateCalibrated = false, gateSteps = 0;
     var crystalPlayed = false, starChimed = false, starGathered = false;
 
     document.addEventListener('visibilitychange', function () {
@@ -2779,9 +2816,10 @@
     });
 
     function maybeDegrade(avg) {
-      if (qualityMode !== 'auto' || state !== 'play') return;
+      if (qualityMode !== 'auto') return;
+      if (state === 'enter' && time - enterT0 < 0.9) return;
       if (time < degradeCooldown) return;
-      degradeCooldown = time + 2.4;
+      degradeCooldown = time + (state === 'gate' ? 0.8 : 2.4);
       lastDegradeAt = time;
       var changed = false;
       /* resolution first, density only if that is not enough; never steps back up automatically */
@@ -2869,25 +2907,39 @@
       var dt = Math.min(0.05, rawDt);
       last = tSec;
       if (document.hidden) return;
+      /* once the gate has been calibrated the canvas is hidden behind it: stop rendering to save heat/battery */
+      if (state === 'gate' && gateCalibrated) return;
       time += dt;
 
       var e = state === 'gate' ? 0 : (time - enterT0);
       if (state === 'enter' && e >= INTRO) finishIntro();
       if (needAlloc) { allocTargets(W, H); needAlloc = false; }
 
-      /* fps watch: 1.4s windows measured on real elapsed time; two slow windows in a row step quality down once */
-      fpsAcc += rawDt; fpsFrames++;
-      if (fpsAcc >= 1.4) {
-        var avg = fpsFrames / fpsAcc;
-        window.__FPSAVG = +avg.toFixed(1);
-        if (state === 'play' && avg < 46) {
-          lowSamples++;
-          if (lowSamples >= 2) { lowSamples = 0; maybeDegrade(avg); }
-        } else {
-          lowSamples = 0;
+      /* performance watch: calibrate behind the opaque gate (1s windows), then watch 1.4s windows in play.
+         One slow window steps down while calibrating; two slow windows in a row are needed in play. */
+      perfElapsed += rawDt;
+      if (perfElapsed > 0.75) {
+        fpsAcc += rawDt; fpsFrames++;
+        var perfWindow = state === 'play' ? 1.4 : 1.0;
+        if (fpsAcc >= perfWindow) {
+          var avg = fpsFrames / fpsAcc;
+          window.__FPSAVG = +avg.toFixed(1);
+          var needLow = state === 'play' ? 2 : 1;
+          if (avg < 46 && gateSteps < 6) {
+            lowSamples++;
+            if (lowSamples >= needLow) {
+              lowSamples = 0;
+              maybeDegrade(avg);
+              if (state === 'gate') gateSteps++;
+            }
+          } else {
+            lowSamples = 0;
+            if (state === 'gate') gateCalibrated = true;
+          }
+          fpsAcc = 0; fpsFrames = 0;
         }
-        fpsAcc = 0; fpsFrames = 0;
       }
+      if (state === 'gate' && gateCalibrated) return;
 
       /* intro chimes */
       if (state === 'enter') {
@@ -3065,6 +3117,7 @@
       gl.uniform3f(U.pt.uMouse, mSmooth[0], mSmooth[1], mSmooth[2]);
       gl.uniform1f(U.pt.uMouseF, mouseF);
       gl.uniform1f(U.pt.uFlash, flash);
+      gl.uniform1f(U.pt.uInst, 0.0);
 
       /* gifts baked in world space */
       gl.uniformMatrix4fv(U.pt.uModel, false, M_IDENT);
@@ -3077,17 +3130,57 @@
       gl.uniform1f(U.pt.uGain, 1.0);
       gl.uniformMatrix4fv(U.pt.uView, false, view);
 
-      /* gifts flying out of the tree */
-      for (var fg = 0; fg < flyGifts.length; fg++) {
-        var G = flyGifts[fg];
-        var fade = 1.0 - smoothstep01((G.age / G.life - 0.55) / 0.45);
-        if (fade <= 0.01) continue;
-        m4Gift(_flyM, G.x, G.y, G.z, G.rx, G.ry, G.size * fade);
-        gl.uniformMatrix4fv(U.pt.uModel, false, _flyM);
-        gl.uniform1f(U.pt.uTime, time + fg * 0.37);
-        var flyT = gpartLTypes[G.kind | 0] || gpartLTypes[0];
-        drawPoints(flyT.vbo, flyT.count, TEX_SPARK);
-        gl.uniform1f(U.pt.uTime, time);
+      /* gifts flying out of the tree — instanced: at most 4 draw calls for up to 80 boxes */
+      var flyCount = flyGifts.length;
+      if (flyCount) {
+        if (instExt && instGroups) {
+          for (var ig1 = 0; ig1 < 4; ig1++) instGroups[ig1].n = 0;
+          for (var fg = 0; fg < flyCount; fg++) {
+            var G = flyGifts[fg];
+            var fade = 1.0 - smoothstep01((G.age / G.life - 0.55) / 0.45);
+            if (fade <= 0.01) continue;
+            var grp = instGroups[G.kind | 0] || instGroups[0];
+            if (grp.n >= INST_MAX) continue;
+            var io = grp.n * 8, idat = grp.data;
+            idat[io] = G.x; idat[io + 1] = G.y; idat[io + 2] = G.z; idat[io + 3] = G.size * fade;
+            idat[io + 4] = Math.cos(G.ry); idat[io + 5] = Math.sin(G.ry);
+            idat[io + 6] = Math.cos(G.rx); idat[io + 7] = Math.sin(G.rx);
+            grp.n++;
+          }
+          gl.uniform1f(U.pt.uInst, 1.0);
+          gl.uniform1f(U.pt.uTime, time);
+          for (var ig2 = 0; ig2 < 4; ig2++) {
+            var grp2 = instGroups[ig2];
+            if (!grp2.n) continue;
+            gl.bindBuffer(gl.ARRAY_BUFFER, grp2.buf);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, grp2.data, 0, grp2.n * 8);
+            gl.enableVertexAttribArray(A_inst.a);
+            gl.vertexAttribPointer(A_inst.a, 4, gl.FLOAT, false, 32, 0);
+            gl.enableVertexAttribArray(A_inst.b);
+            gl.vertexAttribPointer(A_inst.b, 4, gl.FLOAT, false, 32, 16);
+            instExt.vertexAttribDivisorANGLE(A_inst.a, 1);
+            instExt.vertexAttribDivisorANGLE(A_inst.b, 1);
+            drawPointsInstanced(gpartLTypes[ig2].vbo, gpartLTypes[ig2].count, grp2.n, TEX_SPARK);
+          }
+          instExt.vertexAttribDivisorANGLE(A_inst.a, 0);
+          instExt.vertexAttribDivisorANGLE(A_inst.b, 0);
+          gl.disableVertexAttribArray(A_inst.a);
+          gl.disableVertexAttribArray(A_inst.b);
+          gl.uniform1f(U.pt.uInst, 0.0);
+        } else {
+          /* fallback for browsers without ANGLE_instanced_arrays */
+          for (var fgb = 0; fgb < flyCount; fgb++) {
+            var Gb = flyGifts[fgb];
+            var fadeb = 1.0 - smoothstep01((Gb.age / Gb.life - 0.55) / 0.45);
+            if (fadeb <= 0.01) continue;
+            m4Gift(_flyM, Gb.x, Gb.y, Gb.z, Gb.rx, Gb.ry, Gb.size * fadeb);
+            gl.uniformMatrix4fv(U.pt.uModel, false, _flyM);
+            gl.uniform1f(U.pt.uTime, time + fgb * 0.37);
+            var flyT = gpartLTypes[Gb.kind | 0] || gpartLTypes[0];
+            drawPoints(flyT.vbo, flyT.count, TEX_SPARK);
+            gl.uniform1f(U.pt.uTime, time);
+          }
+        }
       }
 
       /* the tree: snow, dust, star sparkles, flakes, mini stars, gift glow, topper halo & rays, aura, bursts */
@@ -3171,6 +3264,7 @@
       gl.uniform1f(U.pt.uScale, uScale);
       gl.uniform1f(U.pt.uGain, 1.0);
       gl.uniform1f(U.pt.uFlash, flash);
+      gl.uniform1f(U.pt.uInst, 0.0);
       gl.uniform1f(U.pt.uForm, state === 'gate' ? 0.0 : e);
       drawPoints(starVBO, starCount2, TEX_STAR5);
     }

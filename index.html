@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v4.1  ·  no cursor-follow visual effects (static sky & particle shell) -->
+<!-- Merry Christmas · 星河圣诞树  v5.0  ·  photo wall + message board restored -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -295,6 +295,119 @@
     /* keep the blessing and the floating hint clear of the bottom-right view buttons */
     #foot{bottom:56px}
   }
+  /* ---------- social: photo wall + message board ---------- */
+  #socialBar{position:fixed;left:var(--edge);bottom:clamp(16px,3vh,26px);z-index:7;display:flex;gap:8px;
+    opacity:0;visibility:hidden;transform:translateY(6px);
+    transition:opacity 1s ease 1.4s,transform 1s cubic-bezier(.16,1,.3,1) 1.4s,visibility 0s linear 2.4s;}
+  body.lit #socialBar{opacity:1;visibility:visible;transform:none;
+    transition:opacity 1s ease 1.4s,transform 1s cubic-bezier(.16,1,.3,1) 1.4s,visibility 0s linear 0s;}
+  #socialBar button{display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;cursor:pointer;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:rgba(226,236,255,.7);
+    font-family:inherit;font-size:11px;letter-spacing:.16em;line-height:1;white-space:nowrap;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:background .25s,border-color .25s,color .25s;}
+  #socialBar button:hover{background:rgba(244,214,154,.12);border-color:rgba(244,214,154,.42);color:#fff}
+  #socialBar svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+  .panel{position:fixed;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;
+    padding:clamp(10px,3vh,34px) clamp(10px,3vw,32px);
+    background:radial-gradient(ellipse at 50% 32%,rgba(8,14,28,.72),rgba(2,4,9,.88));
+    backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+    opacity:0;pointer-events:none;transition:opacity .32s ease;}
+  .panel[hidden]{display:none}
+  .panel.on{opacity:1;pointer-events:auto}
+  .panel-card{width:min(960px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+    border-radius:20px;border:1px solid rgba(244,214,154,.24);
+    background:linear-gradient(165deg,rgba(17,23,41,.96),rgba(7,11,21,.97));
+    box-shadow:0 30px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06);
+    transform:translateY(14px) scale(.985);transition:transform .38s cubic-bezier(.16,1,.3,1);}
+  .panel.on .panel-card{transform:none}
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 26px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex:0 0 auto}
+  .panel-eyebrow{font-size:9px;letter-spacing:.34em;color:rgba(244,214,154,.72);margin-bottom:7px}
+  .panel-title{font-size:19px;font-weight:300;letter-spacing:.15em;color:rgba(248,248,252,.96)}
+  .panel-sub{margin-top:7px;font-size:11px;letter-spacing:.1em;color:rgba(190,205,230,.55);line-height:1.7}
+  .panel-mode{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:4px 11px;border-radius:999px;
+    font-size:9.5px;letter-spacing:.1em;color:rgba(190,210,235,.64);background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+  .panel-mode.shared{color:rgba(174,230,196,.86);border-color:rgba(140,220,170,.26);background:rgba(120,210,150,.07)}
+  .panel-close{width:34px;height:34px;flex:0 0 auto;border-radius:50%;cursor:pointer;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);color:rgba(235,242,255,.8);
+    font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;
+    transition:background .2s,color .2s,border-color .2s;}
+  .panel-close:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
+  .panel-body{padding:18px 26px 22px;overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:0}
+  .panel-foot{flex:0 0 auto;padding:10px 26px 15px;font-size:10px;letter-spacing:.04em;color:rgba(170,188,216,.42);line-height:1.8;border-top:1px solid rgba(255,255,255,.05)}
+
+  .field{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:999px;color:#eef3ff;
+    padding:9px 14px;font-size:12px;font-family:inherit;letter-spacing:.05em;outline:none;min-width:0;}
+  .field::placeholder{color:rgba(190,205,230,.36)}
+  .field:focus{border-color:rgba(244,214,154,.5);background:rgba(255,255,255,.07)}
+  input.field{width:118px}
+  textarea.field{width:100%;border-radius:14px;padding:12px 14px;line-height:1.75;font-size:12.5px;resize:vertical;min-height:78px}
+  .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 18px;height:36px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(244,214,154,.42);background:rgba(244,214,154,.11);color:rgba(255,236,196,.92);
+    font-family:inherit;font-size:11.5px;letter-spacing:.15em;white-space:nowrap;transition:background .2s,border-color .2s,opacity .2s;}
+  .btn-gold:hover{background:rgba(244,214,154,.22);border-color:rgba(244,214,154,.72)}
+  .btn-gold:disabled{opacity:.45;cursor:default}
+
+  .wall-tools{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:15px}
+  #wallCaption{flex:1 1 170px;width:auto}
+  .wall-hint{font-size:10.5px;letter-spacing:.05em;color:rgba(190,205,230,.5);margin-left:auto;min-height:14px}
+  .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+  .photo-item{position:relative;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);cursor:zoom-in;transition:transform .25s ease,border-color .25s,box-shadow .25s}
+  .photo-item:hover{transform:translateY(-2px);border-color:rgba(244,214,154,.4);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .photo-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#060a12}
+  .photo-meta{padding:8px 10px 9px;background:rgba(5,9,17,.6)}
+  .photo-by{font-size:11px;color:rgba(240,244,255,.85);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .photo-sub{font-size:10px;color:rgba(180,196,224,.5);margin-top:3px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .photo-del{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;display:none;align-items:center;justify-content:center;
+    background:rgba(5,9,17,.72);border:1px solid rgba(255,255,255,.16);color:rgba(235,240,255,.82);font-size:12px;line-height:1;cursor:pointer;padding:0}
+  .photo-item:hover .photo-del,.photo-item:focus-within .photo-del{display:flex}
+  .photo-del:hover{background:rgba(180,70,70,.75);color:#fff}
+  .empty{padding:40px 10px;text-align:center;font-size:12px;letter-spacing:.1em;line-height:2;color:rgba(190,205,230,.48)}
+  .empty[hidden]{display:none}
+  .empty b{display:block;font-size:26px;font-weight:300;margin-bottom:6px;color:rgba(244,214,154,.6)}
+
+  .board-wrap{display:flex;flex-direction:column;gap:14px}
+  .board-composer{display:flex;flex-direction:column;gap:10px}
+  .board-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .board-count{margin-left:auto;font-size:10px;color:rgba(180,196,224,.45);letter-spacing:.04em}
+  .msg-list{display:flex;flex-direction:column;gap:10px}
+  .msg{display:flex;gap:11px;padding:12px 14px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+  .msg-avatar{width:32px;height:32px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:500;color:#1b1408;background:linear-gradient(140deg,#ffe2ac,#c8a15e);}
+  .msg-main{min-width:0;flex:1}
+  .msg-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .msg-name{font-size:12px;color:rgba(248,242,228,.92);letter-spacing:.05em}
+  .msg-time{font-size:10px;color:rgba(180,196,224,.42)}
+  .msg-text{margin-top:5px;font-size:12.5px;line-height:1.85;color:rgba(228,236,250,.86);word-break:break-word;letter-spacing:.02em}
+  .msg-del{margin-left:auto;background:none;border:0;color:rgba(180,196,224,.32);cursor:pointer;font-size:13px;line-height:1;padding:0 2px}
+  .msg-del:hover{color:rgba(255,170,160,.85)}
+
+  #photoView{position:fixed;inset:0;z-index:24;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(2,4,9,.92);
+    opacity:0;pointer-events:none;transition:opacity .28s ease;}
+  #photoView.on{opacity:1;pointer-events:auto}
+  #photoView img{max-width:min(94vw,1400px);max-height:82vh;border-radius:12px;object-fit:contain;background:#060a12;box-shadow:0 24px 90px rgba(0,0,0,.72)}
+  .pv-cap{position:absolute;left:50%;bottom:clamp(12px,4vh,36px);transform:translateX(-50%);max-width:88vw;text-align:center;
+    color:rgba(232,240,255,.84);font-size:12px;letter-spacing:.08em;line-height:1.7;text-shadow:0 2px 10px #000}
+  .pv-close{position:absolute;right:20px;top:20px;width:38px;height:38px;border-radius:50%;cursor:pointer;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:20px;line-height:1;padding:0}
+
+  @media (max-width:720px){
+    #socialBar{left:14px;bottom:16px;gap:6px}
+    #socialBar button{height:32px;padding:0 11px;font-size:10px;letter-spacing:.1em;gap:5px}
+    #socialBar svg{width:12px;height:12px}
+    .panel{padding:10px}
+    .panel-card{border-radius:16px}
+    .panel-head{padding:16px 16px 12px}
+    .panel-title{font-size:16px}
+    .panel-sub{font-size:10px}
+    .panel-body{padding:14px 16px 16px}
+    .panel-foot{padding:9px 16px 12px}
+    .photo-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}
+    .wall-hint{margin-left:0;width:100%}
+    .wall-tools{gap:8px}
+    input.field{width:104px}
+  }
 </style>
 </head>
 <body>
@@ -353,6 +466,78 @@
 </div>
 
 <div id="wish"><div class="wish-inner"><p>愿每一份期待，都有星光回应</p></div></div>
+
+<div id="socialBar">
+  <button type="button" id="openWall" title="照片墙" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.4"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/></svg>
+    <span>照片墙</span>
+  </button>
+  <button type="button" id="openBoard" title="留言板" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3.5z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+    <span>留言板</span>
+  </button>
+</div>
+
+<div class="panel" id="wallPanel" role="dialog" aria-modal="true" aria-labelledby="wallTitle" hidden>
+  <div class="panel-card">
+    <div class="panel-head">
+      <div>
+        <div class="panel-eyebrow">STARLIGHT GALLERY</div>
+        <div class="panel-title" id="wallTitle">星光照片墙</div>
+        <div class="panel-sub">把此刻的温柔，留在这棵树下。</div>
+        <div class="panel-mode" id="wallMode">本机模式 · 照片仅保存在当前浏览器</div>
+      </div>
+      <button class="panel-close" type="button" id="wallClose" aria-label="关闭照片墙">×</button>
+    </div>
+    <div class="panel-body">
+      <div class="wall-tools">
+        <input class="field" id="wallName" type="text" maxlength="16" placeholder="你的名字（可选）" autocomplete="off">
+        <input class="field" id="wallCaption" type="text" maxlength="40" placeholder="给照片写一句话（可选）" autocomplete="off">
+        <label class="btn-gold" for="wallFile">＋ 选择照片</label>
+        <input id="wallFile" type="file" accept="image/*" hidden>
+        <span class="wall-hint" id="wallStatus" aria-live="polite"></span>
+      </div>
+      <div class="photo-grid" id="wallGrid"></div>
+      <div class="empty" id="wallEmpty" hidden><b>✧</b>还没有照片<br>成为第一个点亮这里的人吧</div>
+    </div>
+    <div class="panel-foot" id="wallFoot">照片会自动压缩后保存。请上传你喜欢的美好瞬间。</div>
+  </div>
+</div>
+
+<div class="panel" id="boardPanel" role="dialog" aria-modal="true" aria-labelledby="boardTitle" hidden>
+  <div class="panel-card">
+    <div class="panel-head">
+      <div>
+        <div class="panel-eyebrow">A MESSAGE IN THE STARS</div>
+        <div class="panel-title" id="boardTitle">星夜留言板</div>
+        <div class="panel-sub">写下一句祝福，让它留在星光里。</div>
+        <div class="panel-mode" id="boardMode">本机模式 · 留言仅保存在当前浏览器</div>
+      </div>
+      <button class="panel-close" type="button" id="boardClose" aria-label="关闭留言板">×</button>
+    </div>
+    <div class="panel-body">
+      <div class="board-wrap">
+        <div class="board-composer">
+          <textarea class="field" id="boardText" maxlength="180" placeholder="写点什么吧，比如：愿你被这世界温柔以待…"></textarea>
+          <div class="board-row">
+            <input class="field" id="boardName" type="text" maxlength="16" placeholder="你的名字（可选）" autocomplete="off">
+            <button class="btn-gold" type="button" id="boardSend">贴上留言</button>
+            <span class="board-count" id="boardCount">0 / 180</span>
+          </div>
+        </div>
+        <div class="msg-list" id="boardList"></div>
+        <div class="empty" id="boardEmpty" hidden><b>✉</b>还没有留言<br>写下第一句祝福吧</div>
+      </div>
+    </div>
+    <div class="panel-foot" id="boardFoot">留言仅保存在本机浏览器中。</div>
+  </div>
+</div>
+
+<div id="photoView" aria-hidden="true">
+  <img id="pvImg" alt="">
+  <div class="pv-cap" id="pvCap"></div>
+  <button class="pv-close" type="button" id="pvClose" aria-label="关闭大图">×</button>
+</div>
 
 <div id="gate" class="loading">
   <div class="ring"><i></i></div>
@@ -2853,7 +3038,14 @@
     }
     gateEl.addEventListener('click', enter);
     skipBtn.addEventListener('click', function (e) { e.stopPropagation(); skipIntro(); });
+    var closeSocialPanels = function () { return false; };
     window.addEventListener('keydown', function (e) {
+      var tg = e.target;
+      var interactive = !!(tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.tagName === 'BUTTON'));
+      if (e.key === 'Escape') {
+        if (closeSocialPanels()) return;
+      }
+      if (interactive) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); }
       else if (e.key === 'Escape') {
         if (settingsEl.classList.contains('on')) closeSettings();
@@ -3211,6 +3403,466 @@
       gl.uniform1f(U.pt.uForm, state === 'gate' ? 0.0 : e);
       drawPoints(starVBO, starCount2, TEX_STAR5);
     }
+
+    /* ============================================================ *
+     *  social: 照片墙 + 留言板
+     *  - 同源 Node 后端可用时（node serve.mjs / ?api=…）走共享模式
+     *  - 纯静态托管（GitHub Pages）自动退回本机 IndexedDB 模式
+     * ============================================================ */
+    (function () {
+      var API_BASE = '';
+      var shared = false, sharedChecked = false, forceLocal = false;
+      var photos = [], messages = [];
+      var NICK_KEY = 'xmas_nick', API_KEY = 'xmas_api', CID_KEY = 'xmas_cid';
+      var L_BOARD = 'xmas_board_v1', L_PHOTO = 'xmas_photos_v1';
+      var wallPanel = document.getElementById('wallPanel');
+      var boardPanel = document.getElementById('boardPanel');
+      var photoView = document.getElementById('photoView');
+      var lastFocus = null, wallStatusTimer = 0, boardNoticeTimer = 0;
+
+      function $(id) { return document.getElementById(id); }
+      try {
+        var qs = new URLSearchParams(location.search);
+        var qapi = qs.get('api') || '';
+        if (qs.get('local') === '1') forceLocal = true;
+        if (qapi) API_BASE = qapi.replace(/\/+$/, '');
+        else {
+          var savedApi = '';
+          try { savedApi = localStorage.getItem(API_KEY) || ''; } catch (e1) {}
+          if (savedApi) API_BASE = savedApi.replace(/\/+$/, '');
+        }
+      } catch (e0) {}
+
+      function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+      function fmtTime(t) {
+        if (!t) return '';
+        var d = new Date(t), now = new Date();
+        var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        return sameDay ? '今天 ' + hm : pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + hm;
+      }
+      function clean(s, n) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n); }
+      function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+      function clientId() {
+        try {
+          var c = localStorage.getItem(CID_KEY);
+          if (!c) { c = uid(); localStorage.setItem(CID_KEY, c); }
+          return c;
+        } catch (e) { return 'anon'; }
+      }
+
+      /* ---------------- local persistence (IndexedDB, localStorage fallback) ---------------- */
+      var dbPromise = null;
+      function getDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(function (resolve) {
+          var done = false;
+          function fin(v) { if (!done) { done = true; resolve(v); } }
+          if (!window.indexedDB) return fin(null);
+          try {
+            var rq = indexedDB.open('xmas-social-v1', 1);
+            rq.onupgradeneeded = function () {
+              var db = rq.result;
+              if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('messages')) db.createObjectStore('messages', { keyPath: 'id' });
+            };
+            rq.onsuccess = function () { fin(rq.result); };
+            rq.onerror = function () { fin(null); };
+            rq.onblocked = function () { fin(null); };
+            setTimeout(function () { fin(null); }, 1800);
+          } catch (e) { fin(null); }
+        });
+        return dbPromise;
+      }
+      function dbAll(store) {
+        return getDB().then(function (db) {
+          if (!db) return [];
+          return new Promise(function (resolve) {
+            try {
+              var rq = db.transaction(store, 'readonly').objectStore(store).getAll();
+              rq.onsuccess = function () { resolve(rq.result || []); };
+              rq.onerror = function () { resolve([]); };
+            } catch (e) { resolve([]); }
+          });
+        });
+      }
+      function dbPut(store, value) {
+        return getDB().then(function (db) {
+          if (!db) return false;
+          return new Promise(function (resolve) {
+            try {
+              var tx = db.transaction(store, 'readwrite');
+              tx.objectStore(store).put(value);
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function () { resolve(false); };
+              tx.onabort = function () { resolve(false); };
+            } catch (e) { resolve(false); }
+          });
+        });
+      }
+      function dbDel(store, id) {
+        return getDB().then(function (db) {
+          if (!db) return false;
+          return new Promise(function (resolve) {
+            try {
+              var tx = db.transaction(store, 'readwrite');
+              tx.objectStore(store).delete(id);
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function () { resolve(false); };
+              tx.onabort = function () { resolve(false); };
+            } catch (e) { resolve(false); }
+          });
+        });
+      }
+      function lsAll(store) {
+        try { return JSON.parse(localStorage.getItem(store === 'photos' ? L_PHOTO : L_BOARD) || '[]') || []; } catch (e) { return []; }
+      }
+      function lsSet(store, list) {
+        try { localStorage.setItem(store === 'photos' ? L_PHOTO : L_BOARD, JSON.stringify(list)); return true; } catch (e) { return false; }
+      }
+      function storeAll(store) {
+        return getDB().then(function (db) { return db ? dbAll(store) : lsAll(store); });
+      }
+      function storeAdd(store, item) {
+        return getDB().then(function (db) {
+          if (db) return dbPut(store, item);
+          var list = lsAll(store); list.push(item); return lsSet(store, list);
+        });
+      }
+      function storeDel(store, id) {
+        return getDB().then(function (db) {
+          if (db) return dbDel(store, id);
+          return lsSet(store, lsAll(store).filter(function (x) { return x.id !== id; }));
+        });
+      }
+
+      /* ---------------- shared backend detection ---------------- */
+      function setLocalMode() {
+        var wm = $('wallMode'), bm = $('boardMode');
+        wm.textContent = '本机模式 · 照片仅保存在当前浏览器'; wm.classList.remove('shared');
+        bm.textContent = '本机模式 · 留言仅保存在当前浏览器'; bm.classList.remove('shared');
+        $('wallFoot').textContent = '本机模式：照片仅保存在当前浏览器（IndexedDB）。用 node serve.mjs 启动本站，或加 ?api=后端地址，即可与访客共享。';
+        $('boardFoot').textContent = '本机模式：留言仅保存在当前浏览器（IndexedDB）。用 node serve.mjs 启动本站，或加 ?api=后端地址，即可与访客共享。';
+      }
+      function setSharedMode() {
+        var wm = $('wallMode'), bm = $('boardMode');
+        wm.textContent = '共享模式 · 同一服务下的访客都能看到'; wm.classList.add('shared');
+        bm.textContent = '共享模式 · 同一服务下的访客都能看到'; bm.classList.add('shared');
+        $('wallFoot').textContent = '共享模式：照片保存在共享后端，同一服务下的访客都能看到。';
+        $('boardFoot').textContent = '共享模式：留言保存在共享后端，同一服务下的访客都能看到。';
+      }
+      function detectShared() {
+        if (forceLocal) { setLocalMode(); return Promise.resolve(false); }
+        if (sharedChecked) return Promise.resolve(shared);
+        sharedChecked = true;
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') { setLocalMode(); return Promise.resolve(false); }
+        if (!API_BASE && /(^|\.)github\.io$/i.test(location.hostname)) { setLocalMode(); return Promise.resolve(false); }
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 2200) : 0;
+        return fetch(API_BASE + '/api/photos', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) { if (!r.ok) throw new Error('no api'); return r.json(); })
+          .then(function (j) {
+            if (timer) clearTimeout(timer);
+            if (!j || !j.ok) throw new Error('no api');
+            shared = true;
+            try { if (API_BASE) localStorage.setItem(API_KEY, API_BASE); } catch (e) {}
+            setSharedMode();
+            return true;
+          })
+          .catch(function () {
+            if (timer) clearTimeout(timer);
+            try { if (API_BASE) localStorage.removeItem(API_KEY); } catch (e2) {}
+            setLocalMode();
+            return false;
+          });
+      }
+
+      /* ---------------- photo helpers ---------------- */
+      function blobToDataURL(blob) {
+        return new Promise(function (resolve, reject) {
+          var fr = new FileReader();
+          fr.onload = function () { resolve(fr.result); };
+          fr.onerror = function () { reject(new Error('读取图片失败')); };
+          fr.readAsDataURL(blob);
+        });
+      }
+      function compressImage(file) {
+        return new Promise(function (resolve, reject) {
+          if (!file || !/^image\//.test(file.type)) return reject(new Error('请选择图片文件'));
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+              if (!w || !h) throw new Error('bad');
+              var max = 1400, k = Math.min(1, max / Math.max(w, h));
+              w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+              var c = document.createElement('canvas'); c.width = w; c.height = h;
+              var x = c.getContext('2d');
+              x.fillStyle = '#070b14'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+              URL.revokeObjectURL(url);
+              c.toBlob(function (b) { b ? resolve(b) : reject(new Error('图片处理失败')); }, 'image/jpeg', 0.82);
+            } catch (err) { URL.revokeObjectURL(url); reject(new Error('图片处理失败')); }
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('无法读取这张图片')); };
+          img.src = url;
+        });
+      }
+      function setWallStatus(msg, sticky) {
+        var el = $('wallStatus'); if (!el) return;
+        el.textContent = msg || '';
+        clearTimeout(wallStatusTimer);
+        if (msg && !sticky) wallStatusTimer = setTimeout(function () { el.textContent = ''; }, 5000);
+      }
+
+      /* ---------------- photo wall ---------------- */
+      function openPhoto(p) {
+        var img = $('pvImg'); img.src = p.url; img.alt = (p.by || '朋友') + ' 的照片';
+        $('pvCap').textContent = (p.by || '朋友') + ' · ' + fmtTime(p.t) + (p.caption ? ' · ' + p.caption : '');
+        photoView.classList.add('on'); photoView.setAttribute('aria-hidden', 'false');
+      }
+      function closePhoto() {
+        photoView.classList.remove('on'); photoView.setAttribute('aria-hidden', 'true');
+        setTimeout(function () { if (!photoView.classList.contains('on')) $('pvImg').removeAttribute('src'); }, 300);
+      }
+      function renderPhotos() {
+        var grid = $('wallGrid'); if (!grid) return;
+        grid.textContent = '';
+        $('wallEmpty').hidden = photos.length > 0;
+        photos.forEach(function (p) {
+          var item = document.createElement('div'); item.className = 'photo-item'; item.tabIndex = 0;
+          item.setAttribute('role', 'button'); item.setAttribute('aria-label', '查看 ' + (p.by || '朋友') + ' 的照片');
+          var img = document.createElement('img'); img.loading = 'lazy'; img.decoding = 'async'; img.alt = (p.by || '朋友') + ' 的照片'; img.src = p.url;
+          item.appendChild(img);
+          var meta = document.createElement('div'); meta.className = 'photo-meta';
+          var by = document.createElement('div'); by.className = 'photo-by'; by.textContent = p.by || '朋友';
+          var sub = document.createElement('div'); sub.className = 'photo-sub'; sub.textContent = fmtTime(p.t) + (p.caption ? ' · ' + p.caption : '');
+          meta.appendChild(by); meta.appendChild(sub); item.appendChild(meta);
+          item.addEventListener('click', function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains('photo-del')) return; openPhoto(p); });
+          item.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); openPhoto(p); } });
+          if (!p.shared) {
+            var del = document.createElement('button'); del.type = 'button'; del.className = 'photo-del'; del.setAttribute('aria-label', '删除这张照片'); del.title = '删除这张照片'; del.textContent = '×';
+            del.addEventListener('click', function (ev) { ev.stopPropagation(); removePhoto(p); });
+            item.appendChild(del);
+          }
+          grid.appendChild(item);
+        });
+      }
+      function removePhoto(p) {
+        if (window.confirm && !window.confirm('删除这张照片？此操作不可恢复。')) return;
+        storeDel('photos', p.id).then(function () { return refreshPhotos(); });
+      }
+      function refreshPhotos() {
+        return detectShared().then(function (isShared) {
+          if (isShared) {
+            return fetch(API_BASE + '/api/photos', { cache: 'no-store' })
+              .then(function (r) { return r.json(); })
+              .then(function (j) {
+                photos = (j.photos || []).map(function (p) {
+                  return { id: p.id, by: p.by || '朋友', caption: p.caption || '', t: p.t, url: API_BASE + '/photos/' + encodeURIComponent(p.file), shared: true };
+                });
+              })
+              .catch(function () { photos = []; });
+          }
+          return storeAll('photos').then(function (list) {
+            photos = (list || []).sort(function (a, b) { return b.t - a.t; }).map(function (p) {
+              return { id: p.id, by: p.by || '朋友', t: p.t, caption: p.caption || '', url: p.data, shared: false };
+            });
+          });
+        }).then(renderPhotos).catch(function () { photos = []; renderPhotos(); });
+      }
+      $('wallFile').addEventListener('change', function () {
+        var inp = this;
+        var file = inp.files && inp.files[0];
+        inp.value = '';
+        if (!file) return;
+        if (!/^image\//.test(file.type)) { setWallStatus('请选择图片文件'); return; }
+        if (file.size > 20 * 1024 * 1024) { setWallStatus('图片太大了（超过 20MB）'); return; }
+        var who = clean($('wallName').value, 16);
+        var caption = clean($('wallCaption').value, 40);
+        rememberNick(who);
+        setWallStatus('正在处理照片…', true);
+        compressImage(file).then(function (blob) {
+          setWallStatus('正在保存…', true);
+          return detectShared().then(function (isShared) {
+            var by = who || '朋友';
+            if (isShared) {
+              return fetch(API_BASE + '/api/upload?by=' + encodeURIComponent(by) + '&caption=' + encodeURIComponent(caption), {
+                method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob
+              }).then(function (r) { return r.json(); }).then(function (j) {
+                if (!j || !j.ok) throw new Error('上传失败，请稍后再试');
+              });
+            }
+            return blobToDataURL(blob).then(function (dataUrl) {
+              return storeAll('photos').then(function (list) {
+                if ((list || []).length >= 60) throw new Error('本机相册已满（最多 60 张），可以先删除一些旧照片');
+                return storeAdd('photos', { id: uid(), by: by, caption: caption, t: Date.now(), data: dataUrl });
+              }).then(function (ok) {
+                if (!ok) throw new Error('保存失败：浏览器存储空间可能已满');
+              });
+            });
+          });
+        }).then(function () {
+          setWallStatus('已贴上照片 ✦');
+          $('wallCaption').value = '';
+          return refreshPhotos();
+        }).catch(function (err) {
+          setWallStatus(err && err.message ? err.message : '上传失败，请稍后再试');
+        });
+      });
+
+      /* ---------------- message board ---------------- */
+      function updateCount() {
+        var el = $('boardCount'), t = $('boardText');
+        if (el && t) el.textContent = t.value.length + ' / 180';
+      }
+      function setBoardNotice(msg) {
+        var el = $('boardCount'); if (!el) return;
+        el.textContent = msg;
+        clearTimeout(boardNoticeTimer);
+        boardNoticeTimer = setTimeout(updateCount, 3600);
+      }
+      function renderMessages() {
+        var list = $('boardList'); if (!list) return;
+        list.textContent = '';
+        $('boardEmpty').hidden = messages.length > 0;
+        messages.slice().sort(function (a, b) { return b.t - a.t; }).forEach(function (m) {
+          var item = document.createElement('div'); item.className = 'msg';
+          var av = document.createElement('div'); av.className = 'msg-avatar';
+          var nm = m.by || '匿名'; av.textContent = nm.slice(0, 1).toUpperCase() || '星';
+          var main = document.createElement('div'); main.className = 'msg-main';
+          var head = document.createElement('div'); head.className = 'msg-head';
+          var name = document.createElement('span'); name.className = 'msg-name'; name.textContent = nm;
+          var time = document.createElement('span'); time.className = 'msg-time'; time.textContent = fmtTime(m.t);
+          head.appendChild(name); head.appendChild(time);
+          var text = document.createElement('div'); text.className = 'msg-text'; text.textContent = m.text || '';
+          main.appendChild(head); main.appendChild(text);
+          item.appendChild(av); item.appendChild(main);
+          if (!m.shared) {
+            var del = document.createElement('button'); del.type = 'button'; del.className = 'msg-del'; del.title = '删除这条留言'; del.setAttribute('aria-label', '删除这条留言'); del.textContent = '×';
+            del.addEventListener('click', function () {
+              if (window.confirm && !window.confirm('删除这条留言？')) return;
+              storeDel('messages', m.id).then(refreshMessages);
+            });
+            item.appendChild(del);
+          }
+          list.appendChild(item);
+        });
+      }
+      function refreshMessages() {
+        return detectShared().then(function (isShared) {
+          if (isShared) {
+            return fetch(API_BASE + '/api/chat?since=0', { cache: 'no-store' })
+              .then(function (r) { return r.json(); })
+              .then(function (j) {
+                messages = (j.messages || []).map(function (m) {
+                  return { id: m.id, by: m.by || '匿名', text: m.text || '', t: m.t, shared: true };
+                });
+              })
+              .catch(function () { messages = []; });
+          }
+          return storeAll('messages').then(function (list) {
+            messages = (list || []).sort(function (a, b) { return a.t - b.t; }).map(function (m) {
+              return { id: m.id, by: m.by || '匿名', text: m.text || '', t: m.t, shared: false };
+            });
+          });
+        }).then(renderMessages).catch(function () { messages = []; renderMessages(); });
+      }
+      function sendMessage() {
+        var btn = $('boardSend'), ta = $('boardText');
+        if (btn.disabled) return;
+        var text = clean(ta.value, 180);
+        if (!text) { ta.focus(); setBoardNotice('写点什么吧'); return; }
+        var who = clean($('boardName').value, 16);
+        rememberNick(who);
+        btn.disabled = true;
+        detectShared().then(function (isShared) {
+          var by = who || '匿名';
+          if (isShared) {
+            return fetch(API_BASE + '/api/chat', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ by: by, text: text, cid: clientId() })
+            }).then(function (r) { return r.json(); }).then(function (j) {
+              if (!j || !j.ok) throw new Error(j && j.error ? j.error : '发送失败，请稍后再试');
+            });
+          }
+          var now = Date.now();
+          return storeAll('messages').then(function (old) {
+            old = (old || []).sort(function (a, b) { return a.t - b.t; });
+            if (old.length && now - old[old.length - 1].t < 800) throw new Error('发得太快了，喘口气再写吧');
+            return storeAdd('messages', { id: uid(), by: by, text: text, t: now }).then(function (ok) {
+              if (!ok) throw new Error('保存失败：浏览器存储空间可能已满');
+              var over = old.length + 1 - 200;
+              if (over <= 0) return true;
+              return old.slice(0, over).reduce(function (p, m) {
+                return p.then(function () { return storeDel('messages', m.id); });
+              }, Promise.resolve());
+            });
+          });
+        }).then(function () {
+          ta.value = ''; updateCount();
+          return refreshMessages();
+        }).catch(function (err) {
+          setBoardNotice(err && err.message ? err.message : '发送失败，请稍后再试');
+        }).then(function () { btn.disabled = false; });
+      }
+
+      /* ---------------- nickname ---------------- */
+      function rememberNick(raw) {
+        var v = clean(raw, 16);
+        try { localStorage.setItem(NICK_KEY, v); } catch (e) {}
+        var a = $('wallName'), b = $('boardName');
+        if (a && a.value !== v) a.value = v;
+        if (b && b.value !== v) b.value = v;
+      }
+      $('wallName').addEventListener('change', function () { rememberNick(this.value); });
+      $('boardName').addEventListener('change', function () { rememberNick(this.value); });
+
+      /* ---------------- open / close ---------------- */
+      function openPanel(panel) {
+        lastFocus = document.activeElement;
+        try { if (typeof closeSettings === 'function') closeSettings(); } catch (e) {}
+        panel.hidden = false;
+        void panel.offsetWidth;
+        panel.classList.add('on');
+      }
+      function closePanel(panel) {
+        panel.classList.remove('on');
+        setTimeout(function () { if (!panel.classList.contains('on')) panel.hidden = true; }, 360);
+        if (lastFocus && typeof lastFocus.focus === 'function') { try { lastFocus.focus(); } catch (e) {} lastFocus = null; }
+      }
+      closeSocialPanels = function () {
+        if (photoView.classList.contains('on')) { closePhoto(); return true; }
+        if (wallPanel.classList.contains('on')) { closePanel(wallPanel); return true; }
+        if (boardPanel.classList.contains('on')) { closePanel(boardPanel); return true; }
+        return false;
+      };
+      $('openWall').addEventListener('click', function (e) { e.stopPropagation(); openPanel(wallPanel); refreshPhotos(); });
+      $('openBoard').addEventListener('click', function (e) { e.stopPropagation(); openPanel(boardPanel); refreshMessages(); });
+      $('wallClose').addEventListener('click', function () { closePanel(wallPanel); });
+      $('boardClose').addEventListener('click', function () { closePanel(boardPanel); });
+      [wallPanel, boardPanel].forEach(function (p) {
+        p.addEventListener('click', function (ev) { if (ev.target === p) closePanel(p); });
+      });
+      photoView.addEventListener('click', function (ev) { if (ev.target === photoView || ev.target === $('pvClose')) closePhoto(); });
+      $('boardText').addEventListener('input', updateCount);
+      $('boardText').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendMessage(); }
+      });
+      $('boardSend').addEventListener('click', sendMessage);
+
+      /* ---------------- boot ---------------- */
+      try {
+        var savedNick = localStorage.getItem(NICK_KEY) || '';
+        if (savedNick) { $('wallName').value = savedNick; $('boardName').value = savedNick; }
+      } catch (e) {}
+      updateCount();
+      setLocalMode();
+      detectShared().then(function (isShared) {
+        if (isShared) { refreshPhotos(); refreshMessages(); }
+        else { refreshPhotos(); refreshMessages(); }
+      });
+    })();
 
     window.__TREE_OK = true;
     window.__TREE_INFO = {

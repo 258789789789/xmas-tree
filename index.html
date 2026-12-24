@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.11  ·  heart interior fill now covers the full heart polygon (upper lobe corners filled) -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.12  ·  heavier, bigger snowfall in the opening background -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -4341,14 +4341,16 @@
         /* snowfall: three depth layers (far / mid / near). Far & mid fall behind the lights;
            a few large soft flakes drift in front for depth, all carried by a shared gusty wind. */
         flakes = [];
-        var FN = isMobile ? 100 : 170;
+        /* heavier snow: 2x as many flakes (340 desktop / 190 mobile), every layer bigger and faster,
+           with a few large soft foreground flakes drifting across for depth */
+        var FN = isMobile ? 190 : 340;
         for (var f = 0; f < FN; f++) {
           var fr = Math.random();
-          var layer = fr < 0.48 ? 0 : (fr < 0.90 ? 1 : 2);
+          var layer = fr < 0.40 ? 0 : (fr < 0.85 ? 1 : 2);
           var r, sp, sw, al, drift, col;
-          if (layer === 0) { r = rnd(0.7, 1.5); sp = rnd(16, 30); sw = rnd(6, 18); al = rnd(0.30, 0.58); drift = rnd(3, 10); col = Math.random() < 0.65 ? 'snowIce' : 'snowWhite'; }
-          else if (layer === 1) { r = rnd(1.2, 2.4); sp = rnd(28, 54); sw = rnd(12, 32); al = rnd(0.28, 0.52); drift = rnd(7, 18); col = Math.random() < 0.55 ? 'snowIce' : 'snowWhite'; }
-          else { r = rnd(2.8, 5.4); sp = rnd(52, 88); sw = rnd(20, 44); al = rnd(0.10, 0.22); drift = rnd(12, 26); col = Math.random() < 0.62 ? 'snowIce' : 'snowWhite'; }
+          if (layer === 0) { r = rnd(1.0, 2.2); sp = rnd(19, 36); sw = rnd(6, 20); al = rnd(0.27, 0.52); drift = rnd(4, 11); col = Math.random() < 0.65 ? 'snowIce' : 'snowWhite'; }
+          else if (layer === 1) { r = rnd(1.9, 3.6); sp = rnd(34, 64); sw = rnd(12, 34); al = rnd(0.27, 0.50); drift = rnd(8, 19); col = Math.random() < 0.55 ? 'snowIce' : 'snowWhite'; }
+          else { r = rnd(4.0, 8.0); sp = rnd(60, 104); sw = rnd(22, 48); al = rnd(0.14, 0.27); drift = rnd(14, 28); col = Math.random() < 0.62 ? 'snowIce' : 'snowWhite'; }
           flakes.push({ x: Math.random() * (W + 80) - 40, y: Math.random() * (H + 80) - 40, r: r, sp: sp, sw: sw, ph: Math.random() * TAU, swF: rnd(0.35, 1.15), a: al, col: col, drift: drift, layer: layer, front: layer === 2 });
         }
         bokeh = [];

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.9  ·  winter snowfall scene in the opening background (layered snow, drifts & frosted pines) -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.10  ·  heart fill resampled uniformly (removes the bright vertical seam inside the heart) -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -4256,6 +4256,26 @@
         var N = isMobile ? 2200 : 3900;
         var NT = Math.min(isMobile ? 900 : 1300, textTargets.length);
         particles = [];
+        /* heart outline polygon (same formula as before) used for area-uniform fill sampling:
+           sampling u uniformly made interior points bunch up on the x=0 axis, which showed as a
+           bright vertical seam down the middle of the heart. Interior points are now sampled
+           uniformly in x/y and kept only if they fall inside this polygon. */
+        var heartPoly = [];
+        for (var hp = 0; hp < 240; hp++) {
+          var huP = hp / 240 * TAU;
+          heartPoly.push([
+            (16 * Math.pow(Math.sin(huP), 3)) / 17,
+            -(13 * Math.cos(huP) - 5 * Math.cos(2 * huP) - 2 * Math.cos(3 * huP) - Math.cos(4 * huP)) / 17
+          ]);
+        }
+        function heartInside(px, py) {
+          var ins = false;
+          for (var ia = 0, ja = heartPoly.length - 1; ia < heartPoly.length; ja = ia++) {
+            var xi = heartPoly[ia][0], yi = heartPoly[ia][1], xj = heartPoly[ja][0], yj = heartPoly[ja][1];
+            if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) ins = !ins;
+          }
+          return ins;
+        }
         for (var i = 0; i < N; i++) {
           var isRibbon = (i % 100) < 64;
           var k = i % 5;
@@ -4277,6 +4297,24 @@
           var big = Math.random() < 0.05;
           var sd = Math.random();
           var hcol = sd < 0.26 ? 'rose' : (sd < 0.68 ? 'pink' : (sd < 0.9 ? 'magenta' : 'warm'));
+          /* heart target: 44% on the outline (uniform around the curve), 56% uniform in the interior */
+          var ghx, ghy, ghRim;
+          if (Math.random() < 0.44) {
+            var huH = Math.random() * TAU;
+            var suH = Math.sin(huH);
+            var rimJ = rnd(0.97, 1.02);
+            ghx = ((16 * suH * suH * suH) / 17) * rimJ;
+            ghy = (-(13 * Math.cos(huH) - 5 * Math.cos(2 * huH) - 2 * Math.cos(3 * huH) - Math.cos(4 * huH)) / 17) * rimJ;
+            ghRim = 1;
+          } else {
+            var htry = 0;
+            do {
+              ghx = rnd(-0.92, 0.92);
+              ghy = rnd(-0.38, 0.96);
+              htry++;
+            } while (htry < 60 && !heartInside(ghx, ghy));
+            ghRim = 0;
+          }
           particles.push({
             text: false, t: t, theta: theta, rr: rr, yy: yy, seed: sd,
             twF: rnd(1.2, 3.4), twP: Math.random() * TAU,
@@ -4284,7 +4322,7 @@
             col: col, hcol: hcol,
             swF: rnd(0.6, 1.25), swR: rnd(0.78, 1.3),
             hu: Math.random() * TAU,
-            hFill: Math.random() < 0.44 ? rnd(0.97, 1.02) : Math.sqrt(Math.random()) * 0.86,
+            hx: ghx, hy: ghy, hrim: ghRim,
             hJitX: rnd(-1.5, 1.5), hJitY: rnd(-1.5, 1.5),
             ga: Math.random() * TAU, gd: rnd(0.75, 1.6), gR: rnd(0.42, 1.05),
             ea: Math.random() * TAU, er: rnd(0.15, 1.0), esp: rnd(0.6, 1.6)
@@ -4432,14 +4470,10 @@
 
           /* heart */
           if (wH > 0.001) {
-            var u = p.hu;
-            var su = Math.sin(u);
-            var hx0 = (16 * su * su * su) / 17;
-            var hy0 = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) / 17;
             var beat = 1 + 0.034 * Math.sin(t * 3.0) + 0.016 * Math.sin(t * 6.1 + 1.1);
             var hs = heartS * beat;
-            var hpx = cx + hx0 * hs * p.hFill + Math.sin(t * 1.9 + p.seed * 30) * 1.2 + p.hJitX;
-            var hpy = heartCy + hy0 * hs * p.hFill + 0.045 * hs + Math.cos(t * 1.4 + p.seed * 21) * 1.2 + p.hJitY;
+            var hpx = cx + p.hx * hs + Math.sin(t * 1.9 + p.seed * 30) * 1.2 + p.hJitX;
+            var hpy = heartCy + p.hy * hs + 0.045 * hs + Math.cos(t * 1.4 + p.seed * 21) * 1.2 + p.hJitY;
             x = lerp(x, hpx, wH); y = lerp(y, hpy, wH);
           }
 
@@ -4456,7 +4490,7 @@
           tw = 0.72 + 0.28 * Math.sin(t * p.twF + p.twP);
           a *= smooth(0.04, 0.42, t) * (0.62 + 0.38 * tw);
           size = p.size * (0.8 + 0.28 * tw);
-          if (wH > 0.5) { var rimK = smooth(0.86, 0.98, p.hFill); size *= 0.88 + 0.24 * rimK; a *= 0.78 + 0.22 * rimK; }
+          if (wH > 0.5) { var rimK = p.hrim ? 1 : 0; size *= 0.88 + 0.24 * rimK; a *= 0.78 + 0.22 * rimK; }
           if (wH < 1) { var dz = 0.72 + 0.4 * z; size *= dz; a *= (0.70 + 0.30 * dz); }
           spr = SPR[p.col];
           var bA = 1 - wH;

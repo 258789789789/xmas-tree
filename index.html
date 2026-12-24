@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.5  ·  gifts orbit the heart + four-colour gift models under the tree -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.6  ·  softer, dimmer gifts under the interactive tree -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -1582,6 +1582,11 @@
 
     function giftParticles(V, ox, oy, oz, size, rot, boxCol, ribCol, kind) {
       var w = size, h = size * 0.80;
+      /* kind 9 = gifts resting under the tree (dimmed); kind 10 = flying gifts (full brightness) */
+      var kdim = kind === 9 ? 0.46 : 1.0;
+      var cb = [boxCol[0] * kdim, boxCol[1] * kdim, boxCol[2] * kdim];
+      var krim = Math.min(1, kdim + 0.06);
+      var cr = [ribCol[0] * krim, ribCol[1] * krim, ribCol[2] * krim];
       var hx = w / 2, hy = h / 2;
       var bw = w * 0.20;
       var c = Math.cos(rot), s = Math.sin(rot);
@@ -1592,7 +1597,7 @@
 
       var fN = Math.max(3, Math.min(6, Math.round(size / 0.29)));
       var szF = 0.056 + 0.015 * size;
-      var fcol = [boxCol[0] * 0.62, boxCol[1] * 0.62, boxCol[2] * 0.62];
+      var fcol = [cb[0] * 0.62, cb[1] * 0.62, cb[2] * 0.62];
       for (var fu = 0; fu <= fN; fu++) {
         for (var fv = 0; fv <= fN; fv++) {
           var uu = -hx + (w / fN) * fu;
@@ -1612,7 +1617,7 @@
       var lx = lw / 2;
       var yb = hy - lh * 0.12, yt = yb + lh;
       var fN2 = Math.max(2, Math.round(fN * 0.72));
-      var lcol = [Math.min(1, boxCol[0] * 0.92 + 0.06), Math.min(1, boxCol[1] * 0.92 + 0.06), Math.min(1, boxCol[2] * 0.92 + 0.06)];
+      var lcol = [Math.min(1, cb[0] * 0.92 + 0.04), Math.min(1, cb[1] * 0.92 + 0.04), Math.min(1, cb[2] * 0.92 + 0.04)];
       for (var lu = 0; lu <= fN2; lu++) {
         for (var lv = 0; lv <= fN2; lv++) {
           var u2 = -lx + (lw / fN2) * lu;
@@ -1627,7 +1632,7 @@
       }
 
       var dustN = Math.round(30 + size * 20);
-      var dcol = [boxCol[0] * 0.78, boxCol[1] * 0.78, boxCol[2] * 0.78];
+      var dcol = [cb[0] * 0.78, cb[1] * 0.78, cb[2] * 0.78];
       for (var du = 0; du < dustN; du++) {
         gEmit(V,
           X((Math.random() - 0.5) * w * 0.94, (Math.random() - 0.5) * w * 0.94),
@@ -1650,7 +1655,7 @@
         var a = E[e][0], b = E[e][1];
         gLine(V, X(a[0], a[2]), Y(a[1]), Z(a[0], a[2]),
           X(b[0], b[2]), Y(b[1]), Z(b[0], b[2]),
-          nE, kind, boxCol, szE);
+          nE, kind, cb, szE);
       }
 
       /* lid edges */
@@ -1665,7 +1670,7 @@
         var la = LE[le][0], lb = LE[le][1];
         gLine(V, X(la[0], la[2]), Y(la[1]), Z(la[0], la[2]),
           X(lb[0], lb[2]), Y(lb[1]), Z(lb[0], lb[2]),
-          nE2, kind, boxCol, szE2);
+          nE2, kind, cb, szE2);
       }
 
       var nR = Math.max(7, Math.round(size / 0.085));
@@ -1676,13 +1681,13 @@
           var off = -bw / 2 + (bw / (cols - 1)) * k;
           if (axis === 'z') {
             gLine(V, X(off, sign * hx), Y(-hy), Z(off, sign * hx),
-              X(off, sign * hx), Y(hy), Z(off, sign * hx), nR, kind, ribCol, szR);
+              X(off, sign * hx), Y(hy), Z(off, sign * hx), nR, kind, cr, szR);
           } else if (axis === 'x') {
             gLine(V, X(-hx, sign * hx), Y(off), Z(-hx, sign * hx),
-              X(hx, sign * hx), Y(off), Z(hx, sign * hx), nR, kind, ribCol, szR);
+              X(hx, sign * hx), Y(off), Z(hx, sign * hx), nR, kind, cr, szR);
           } else {
             gLine(V, X(off, -hx), Y(hy), Z(off, -hx),
-              X(off, hx), Y(hy), Z(off, hx), nR, kind, ribCol, szR);
+              X(off, hx), Y(hy), Z(off, hx), nR, kind, cr, szR);
           }
         }
       }
@@ -1692,11 +1697,11 @@
       var lidNR = Math.max(4, Math.round(nR * 0.55));
       for (var lk = 0; lk < cols; lk++) {
         var loff = -bw / 2 + (bw / (cols - 1)) * lk;
-        gLine(V, X(loff, -lx), Y(yt), Z(loff, -lx), X(loff, lx), Y(yt), Z(loff, lx), lidNR, kind, ribCol, szR * 0.9);
-        gLine(V, X(loff, -lx), Y(yb), Z(loff, -lx), X(loff, -lx), Y(yt), Z(loff, -lx), lidNR, kind, ribCol, szR * 0.85);
-        gLine(V, X(loff, lx), Y(yb), Z(loff, lx), X(loff, lx), Y(yt), Z(loff, lx), lidNR, kind, ribCol, szR * 0.85);
-        gLine(V, X(-lx, loff), Y(yb), Z(-lx, loff), X(-lx, loff), Y(yt), Z(-lx, loff), lidNR, kind, ribCol, szR * 0.85);
-        gLine(V, X(lx, loff), Y(yb), Z(lx, loff), X(lx, loff), Y(yt), Z(lx, loff), lidNR, kind, ribCol, szR * 0.85);
+        gLine(V, X(loff, -lx), Y(yt), Z(loff, -lx), X(loff, lx), Y(yt), Z(loff, lx), lidNR, kind, cr, szR * 0.9);
+        gLine(V, X(loff, -lx), Y(yb), Z(loff, -lx), X(loff, -lx), Y(yt), Z(loff, -lx), lidNR, kind, cr, szR * 0.85);
+        gLine(V, X(loff, lx), Y(yb), Z(loff, lx), X(loff, lx), Y(yt), Z(loff, lx), lidNR, kind, cr, szR * 0.85);
+        gLine(V, X(-lx, loff), Y(yb), Z(-lx, loff), X(-lx, loff), Y(yt), Z(-lx, loff), lidNR, kind, cr, szR * 0.85);
+        gLine(V, X(lx, loff), Y(yb), Z(lx, loff), X(lx, loff), Y(yt), Z(lx, loff), lidNR, kind, cr, szR * 0.85);
       }
 
       var LR = 0.38 * size, LR2 = 0.20 * size;
@@ -1708,7 +1713,7 @@
           var lx = cx + LR * Math.cos(th) * (lp > 0 ? 1 : -1) * 0.95;
           var ly = knotY + LR2 * Math.sin(th) + 0.16 * size;
           var lz = Math.sin(th) * 0.10 * size;
-          gEmit(V, X(lx, lz), Y(ly), Z(lx, lz), szR * 1.30, kind, ribCol);
+          gEmit(V, X(lx, lz), Y(ly), Z(lx, lz), szR * 1.30, kind, cr);
         }
       }
       for (var kn = 0; kn < 15; kn++) {
@@ -1716,25 +1721,25 @@
           X((Math.random() - 0.5) * 0.13 * size, (Math.random() - 0.5) * 0.13 * size),
           Y(knotY + (Math.random() - 0.5) * 0.08 * size),
           Z((Math.random() - 0.5) * 0.13 * size, (Math.random() - 0.5) * 0.13 * size),
-          szR * 1.2, kind, ribCol);
+          szR * 1.2, kind, cr);
       }
     }
 
     function gift(x, z, size, rot, boxCol, ribCol) {
       var h = size * 0.80;
       giftParticles(GPART, x, BASE + h / 2, z, size, rot, boxCol, ribCol, 9);
-      put(GS, x, BASE + h + 0.30 * size, z, 0.13 + Math.random() * 0.07,
-        Math.random(), 2, 1.0, 0.88, 0.62);
+      put(GS, x, BASE + h + 0.30 * size, z, 0.065 + Math.random() * 0.038,
+        Math.random(), 2, 0.82, 0.68, 0.42);
       put(GS, x, BASE + 0.03, z, 1.5 + size * 0.55,
         Math.random(), 2, 0.145, 0.105, 0.055);
       put(GS, x, BASE + h / 2, z, size * 0.95, Math.random(), 2,
-        boxCol[0] * 0.20, boxCol[1] * 0.20, boxCol[2] * 0.20);
+        boxCol[0] * 0.08, boxCol[1] * 0.08, boxCol[2] * 0.08);
       for (var hs = 0; hs < 5; hs++) {
         var ha = Math.random() * TAU;
         var hrr = size * (0.50 + Math.random() * 0.32);
         put(GS, x + Math.cos(ha) * hrr, BASE + Math.random() * (h + 0.3), z + Math.sin(ha) * hrr,
-          0.040 + Math.random() * 0.055, Math.random(), 2,
-          boxCol[0] * 0.80 + 0.18, boxCol[1] * 0.80 + 0.18, boxCol[2] * 0.80 + 0.18);
+          0.026 + Math.random() * 0.032, Math.random(), 2,
+          boxCol[0] * 0.42 + 0.07, boxCol[1] * 0.42 + 0.07, boxCol[2] * 0.42 + 0.07);
       }
     }
 

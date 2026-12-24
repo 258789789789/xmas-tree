@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.4  ·  gift boxes burst out of the heart -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.5  ·  gifts orbit the heart + four-colour gift models under the tree -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -1607,6 +1607,25 @@
         }
       }
 
+      /* overhanging lid — gives the particle gift the same silhouette as the gift cards in the light show */
+      var lw = w * 1.12, lh = h * 0.16;
+      var lx = lw / 2;
+      var yb = hy - lh * 0.12, yt = yb + lh;
+      var fN2 = Math.max(2, Math.round(fN * 0.72));
+      var lcol = [Math.min(1, boxCol[0] * 0.92 + 0.06), Math.min(1, boxCol[1] * 0.92 + 0.06), Math.min(1, boxCol[2] * 0.92 + 0.06)];
+      for (var lu = 0; lu <= fN2; lu++) {
+        for (var lv = 0; lv <= fN2; lv++) {
+          var u2 = -lx + (lw / fN2) * lu;
+          var v2 = -lx + (lw / fN2) * lv;
+          gEmit(V, X(u2, lx), Y(yb + (lh / fN2) * lv), Z(u2, lx), szF * 0.92, kind, lcol);
+          gEmit(V, X(u2, -lx), Y(yb + (lh / fN2) * lv), Z(u2, -lx), szF * 0.92, kind, lcol);
+          gEmit(V, X(-lx, v2), Y(yb + (lh / fN2) * lu), Z(-lx, v2), szF * 0.92, kind, lcol);
+          gEmit(V, X(lx, v2), Y(yb + (lh / fN2) * lu), Z(lx, v2), szF * 0.92, kind, lcol);
+          gEmit(V, X(u2, v2), Y(yt), Z(u2, v2), szF * 0.92, kind, lcol);
+          gEmit(V, X(u2, v2), Y(yb), Z(u2, v2), szF * 0.92, kind, lcol);
+        }
+      }
+
       var dustN = Math.round(30 + size * 20);
       var dcol = [boxCol[0] * 0.78, boxCol[1] * 0.78, boxCol[2] * 0.78];
       for (var du = 0; du < dustN; du++) {
@@ -1634,6 +1653,21 @@
           nE, kind, boxCol, szE);
       }
 
+      /* lid edges */
+      var nE2 = Math.max(6, Math.round(nE * 0.55));
+      var szE2 = szE * 0.85;
+      var LE = [
+        [[-lx, yb, -lx], [lx, yb, -lx]], [[lx, yb, -lx], [lx, yb, lx]], [[lx, yb, lx], [-lx, yb, lx]], [[-lx, yb, lx], [-lx, yb, -lx]],
+        [[-lx, yt, -lx], [lx, yt, -lx]], [[lx, yt, -lx], [lx, yt, lx]], [[lx, yt, lx], [-lx, yt, lx]], [[-lx, yt, lx], [-lx, yt, -lx]],
+        [[-lx, yb, -lx], [-lx, yt, -lx]], [[lx, yb, -lx], [lx, yt, -lx]], [[lx, yb, lx], [lx, yt, lx]], [[-lx, yb, lx], [-lx, yt, lx]]
+      ];
+      for (var le = 0; le < 12; le++) {
+        var la = LE[le][0], lb = LE[le][1];
+        gLine(V, X(la[0], la[2]), Y(la[1]), Z(la[0], la[2]),
+          X(lb[0], lb[2]), Y(lb[1]), Z(lb[0], lb[2]),
+          nE2, kind, boxCol, szE2);
+      }
+
       var nR = Math.max(7, Math.round(size / 0.085));
       var szR = 0.116 + 0.028 * size;
       var cols = 3;
@@ -1654,8 +1688,19 @@
       }
       bands('z', 1); bands('z', -1); bands('x', 1); bands('x', -1); bands('y', 1);
 
+      /* ribbon strips wrapping the lid */
+      var lidNR = Math.max(4, Math.round(nR * 0.55));
+      for (var lk = 0; lk < cols; lk++) {
+        var loff = -bw / 2 + (bw / (cols - 1)) * lk;
+        gLine(V, X(loff, -lx), Y(yt), Z(loff, -lx), X(loff, lx), Y(yt), Z(loff, lx), lidNR, kind, ribCol, szR * 0.9);
+        gLine(V, X(loff, -lx), Y(yb), Z(loff, -lx), X(loff, -lx), Y(yt), Z(loff, -lx), lidNR, kind, ribCol, szR * 0.85);
+        gLine(V, X(loff, lx), Y(yb), Z(loff, lx), X(loff, lx), Y(yt), Z(loff, lx), lidNR, kind, ribCol, szR * 0.85);
+        gLine(V, X(-lx, loff), Y(yb), Z(-lx, loff), X(-lx, loff), Y(yt), Z(-lx, loff), lidNR, kind, ribCol, szR * 0.85);
+        gLine(V, X(lx, loff), Y(yb), Z(lx, loff), X(lx, loff), Y(yt), Z(lx, loff), lidNR, kind, ribCol, szR * 0.85);
+      }
+
       var LR = 0.38 * size, LR2 = 0.20 * size;
-      var knotY = hy + 0.03 * size;
+      var knotY = yt + 0.02 * size;
       for (var lp = -1; lp <= 1; lp += 2) {
         var cx = lp * LR * 0.72;
         for (var bi = 0; bi < 26; bi++) {
@@ -1710,40 +1755,35 @@
       [-2.37, 2.37, 1.00, 0.50], [-3.24, 0.87, 0.78, -0.80], [-3.24, -0.87, 0.92, 0.35], [-2.37, -2.37, 0.82, 0.95],
       [-0.87, -3.24, 1.02, -0.15], [0.87, -3.24, 0.86, 0.60], [2.37, -2.37, 0.98, -0.50], [3.24, -0.87, 0.76, 0.25]
     ];
+    /* four gift-box styles shared with the opening light show:
+       red + gold ribbon / green + gold ribbon / ice-blue + silver / violet + pale pink-silver */
+    var GIFT_STYLES = [
+      { body: [1.00, 0.34, 0.43], rib: [1.00, 0.85, 0.54] },
+      { body: [0.22, 0.78, 0.55], rib: [1.00, 0.85, 0.54] },
+      { body: [0.42, 0.72, 1.00], rib: [0.90, 0.95, 1.00] },
+      { body: [0.70, 0.52, 1.00], rib: [1.00, 0.86, 0.94] }
+    ];
     /* GIFT_DEF: [x, z, size, rot, bodyCol, ribCol, type] */
     var GIFT_DEF = [];
     for (var gi = 0; gi < GIFT_POS.length; gi++) {
       var gp = GIFT_POS[gi];
-      var gty = gi % 3;
-      var gbody, grib;
-      if (gty === 0) {
-        var npool = [RED, GREEN, IVORY, [0.96, 0.55, 0.34]];
-        gbody = npool[(gi * 7) % npool.length];
-        grib = RIB_GOLD;
-      } else if (gty === 1) {
-        var spool = [[0.36, 0.66, 1.00], [0.55, 0.82, 1.00], [0.80, 0.90, 1.00]];
-        gbody = spool[((gi / 3) | 0) % spool.length];
-        grib = RIB_SILVER;
-      } else {
-        var mpool = [[0.72, 0.46, 0.94], [0.92, 0.50, 0.72], [0.60, 0.50, 0.92]];
-        gbody = mpool[((gi / 3) | 0) % mpool.length];
-        grib = [0.98, 0.90, 1.00];
-      }
-      GIFT_DEF.push([gp[0], gp[1], gp[2], gp[3], gbody, grib, gty]);
+      var gty = gi % 3;                    /* interaction type stays 8 / 8 / 8 */
+      var gst = GIFT_STYLES[gi % 4];
+      GIFT_DEF.push([gp[0], gp[1], gp[2], gp[3], gst.body, gst.rib, gty]);
     }
     for (var gk = 0; gk < GIFT_DEF.length; gk++) {
       var gd = GIFT_DEF[gk];
       gift(gd[0], gd[1], gd[2], gd[3], gd[4], gd[5]);
     }
 
-    /* local-space templates used by the flying gifts — four festive colours */
-    giftParticles(GPART_L, 0, 0.40, 0, 1.0, 0, RED, GOLD, 10);
+    /* local-space templates used by the flying gifts — same four styles as the tree & light show */
+    giftParticles(GPART_L, 0, 0.40, 0, 1.0, 0, GIFT_STYLES[0].body, GIFT_STYLES[0].rib, 10);
     var GPART_L_GREEN = [];
-    giftParticles(GPART_L_GREEN, 0, 0.40, 0, 1.0, 0, GREEN, RIB_GOLD, 10);
+    giftParticles(GPART_L_GREEN, 0, 0.40, 0, 1.0, 0, GIFT_STYLES[1].body, GIFT_STYLES[1].rib, 10);
     var GPART_L_ICE = [];
-    giftParticles(GPART_L_ICE, 0, 0.40, 0, 1.0, 0, [0.42, 0.72, 1.0], RIB_SILVER, 10);
+    giftParticles(GPART_L_ICE, 0, 0.40, 0, 1.0, 0, GIFT_STYLES[2].body, GIFT_STYLES[2].rib, 10);
     var GPART_L_VIOLET = [];
-    giftParticles(GPART_L_VIOLET, 0, 0.40, 0, 1.0, 0, [0.74, 0.50, 0.96], RIB_SILVER, 10);
+    giftParticles(GPART_L_VIOLET, 0, 0.40, 0, 1.0, 0, GIFT_STYLES[3].body, GIFT_STYLES[3].rib, 10);
 
     /* ============================================================ *
      *  click burst: sparks + flying gifts
@@ -3937,7 +3977,7 @@
       /* ---------- flying gift boxes (heart-finale burst) ---------- */
       var giftSprites = [];
       var giftPX = new Float32Array(36), giftPY = new Float32Array(36), giftRot = new Float32Array(36);
-      var giftSc = new Float32Array(36), giftAl = new Float32Array(36), giftKind = new Uint8Array(36);
+      var giftSc = new Float32Array(36), giftAl = new Float32Array(36), giftKind = new Uint8Array(36), giftZ = new Float32Array(36);
       (function () {
         function rr(c, x, y, w, h, r) {
           c.beginPath();
@@ -4407,47 +4447,57 @@
         /* snow in front */
         drawSnow(t, true);
 
-        /* heart finishes → gift boxes burst outward */
+        /* heart finishes → presents emerge and orbit around the heart */
         var gt = t - 10.5;
-        if (gt > 0 && gt < 2.7) {
+        if (gt > 0 && t < 15.05) {
           var gn = isMobile ? 18 : 28;
           var gcx = cx, gcy = heartCy + heartS * 0.45;
+          var orbitRx = Math.min(heartS * 1.62, W * 0.46);
+          var orbitRy = heartS * 1.10;
+          var gEndFade = 1 - smooth(13.85, 14.85, t);
           var gcount = 0;
           for (var gi = 0; gi < gn; gi++) {
-            var gd = ((gi * 0.6180339) % 1) * 0.32;
+            var gd = ((gi * 0.6180339) % 1) * 0.28;
             var age = gt - gd;
-            if (age <= 0 || age >= 2.35) continue;
-            var ge = easeOut(cl01(age / 2.0));
-            var gang = gi * 2.39996 + 0.35 + 0.22 * Math.sin(gi * 1.7);
-            var greach = Math.min(W, H) * (0.25 + 0.15 * ((gi * 0.618) % 1));
-            var gfade = cl01(age / 0.18) * (1 - smooth(1.8, 2.35, age));
-            giftPX[gcount] = gcx + Math.cos(gang) * greach * ge * (W > H ? 1.22 : 0.94);
-            giftPY[gcount] = gcy + Math.sin(gang) * greach * ge * 0.82 + H * 0.05 * ge * ge - Math.sin(ge * Math.PI) * H * 0.025;
-            giftRot[gcount] = gi * 1.37 + age * (gi % 2 ? 1 : -1) * (0.55 + 0.35 * ((gi * 0.37) % 1));
-            giftSc[gcount] = (0.55 + 0.28 * ((gi * 0.37) % 1)) * (0.32 + 0.68 * easeOut(cl01(age / 0.38)));
-            giftAl[gcount] = gfade * 0.94;
+            if (age <= 0) continue;
+            var em = easeOut(cl01(age / 0.62));
+            var ring = gi % 2 ? 1.0 : 0.80;
+            var ga0 = (gi / gn) * TAU + (gi % 2) * 0.23 + 0.35;
+            var gspeed = 0.38 + 0.16 * ((gi * 0.37) % 1);
+            var gaa = ga0 + gspeed * age;
+            var rz = Math.sin(gaa);
+            var depth = 0.82 + 0.22 * rz;
+            giftPX[gcount] = gcx + Math.cos(gaa) * orbitRx * ring * em;
+            giftPY[gcount] = gcy + Math.sin(gaa) * orbitRy * ring * em + Math.sin(age * 0.9 + gi) * 2.0;
+            giftZ[gcount] = rz;
+            giftRot[gcount] = gi * 1.37 + age * (gi % 2 ? 1 : -1) * (0.30 + 0.20 * ((gi * 0.37) % 1));
+            giftSc[gcount] = (0.50 + 0.26 * ((gi * 0.37) % 1)) * (0.30 + 0.70 * em) * depth;
+            giftAl[gcount] = cl01(age / 0.22) * gEndFade * (rz < 0 ? 0.78 : 1.0) * 0.96;
             giftKind[gcount] = gi & 3;
             gcount++;
           }
           if (gcount) {
-            /* soft glow behind the boxes (still additive) */
+            /* soft glow behind the boxes (additive) */
             for (var gg = 0; gg < gcount; gg++) {
               var gsz = 128 * giftSc[gg];
-              ctx.globalAlpha = giftAl[gg] * 0.30;
               var gk = giftKind[gg];
+              ctx.globalAlpha = giftAl[gg] * 0.26;
               ctx.drawImage(SPR[gk === 0 || gk === 1 ? 'gold' : (gk === 2 ? 'ice' : 'pink')],
                 giftPX[gg] - gsz * 0.58, giftPY[gg] - gsz * 0.58, gsz * 1.16, gsz * 1.16);
             }
-            /* coloured boxes drawn normally so they stay readable among the lights */
+            /* coloured boxes: back half of the orbit first, then the front half */
             ctx.globalCompositeOperation = 'source-over';
-            for (gg = 0; gg < gcount; gg++) {
-              gsz = 128 * giftSc[gg];
-              ctx.save();
-              ctx.translate(giftPX[gg], giftPY[gg]);
-              ctx.rotate(giftRot[gg]);
-              ctx.globalAlpha = giftAl[gg];
-              ctx.drawImage(giftSprites[giftKind[gg]], -gsz / 2, -gsz / 2, gsz, gsz);
-              ctx.restore();
+            for (var gpass = 0; gpass < 2; gpass++) {
+              for (gg = 0; gg < gcount; gg++) {
+                if ((giftZ[gg] < 0) !== (gpass === 0)) continue;
+                gsz = 128 * giftSc[gg];
+                ctx.save();
+                ctx.translate(giftPX[gg], giftPY[gg]);
+                ctx.rotate(giftRot[gg]);
+                ctx.globalAlpha = giftAl[gg];
+                ctx.drawImage(giftSprites[giftKind[gg]], -gsz / 2, -gsz / 2, gsz, gsz);
+                ctx.restore();
+              }
             }
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = 1;

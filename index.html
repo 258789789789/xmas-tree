@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0  ·  cinematic light show (tree → heart → Merry Christmas) -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.1  ·  faster opening + polished light show details -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -3895,7 +3895,7 @@
       if (!ctx) return;
 
       var TAU = Math.PI * 2;
-      var DUR = 16.9;                 // show length (seconds) before the fade-out begins
+      var DUR = 15.25;                // show length (seconds) before the fade-out begins
       var running = false, ending = false, rafId = 0, lastTs = 0, elapsed = 0;
       var W = 0, H = 0, DPR = 1, isMobile = false;
       var cx = 0, topY = 0, baseY = 0, treeH = 0, baseR = 0;
@@ -3917,7 +3917,7 @@
         var s = 48, c = document.createElement('canvas'); c.width = c.height = s;
         var x = c.getContext('2d');
         var g = x.createRadialGradient(24, 24, 0, 24, 24, 24);
-        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0, 'rgba(' + Math.round(rgb[0] * 0.82 + 255 * 0.18) + ',' + Math.round(rgb[1] * 0.82 + 255 * 0.18) + ',' + Math.round(rgb[2] * 0.82 + 255 * 0.18) + ',1)');
         g.addColorStop(0.16, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.96)');
         g.addColorStop(0.42, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.34)');
         g.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
@@ -4155,10 +4155,10 @@
         ctx.drawImage(bgCvs, 0, 0, W, H);
         ctx.globalCompositeOperation = 'lighter';
 
-        var wSw = smooth(8.15, 10.25, t);
-        var wH = smooth(10.45, 12.7, t);
-        var wE = smooth(16.0, 16.95, t);
-        var treePresence = smooth(0.9, 3.2, t) * (1 - wSw);
+        var wSw = smooth(6.2, 8.3, t);
+        var wH = smooth(8.5, 10.7, t);
+        var wE = smooth(14.2, 15.2, t);
+        var treePresence = smooth(0.35, 1.95, t) * (1 - wSw);
         var heartPresence = wH * (1 - wE);
 
         /* dynamic bokeh */
@@ -4204,8 +4204,8 @@
           p = particles[i];
           if (p.text) {
             /* light-drawn letters: they fly out of the heart into their letter positions */
-            if (t < 12.3 || wE > 0.995) continue;
-            var gT = easeOut((t - 12.3 - p.delay * 0.55) / 1.15);
+            if (t < 10.35 || wE > 0.995) continue;
+            var gT = easeOut((t - 10.35 - p.delay * 0.45) / 1.05);
             if (gT <= 0.001) continue;
             var txt = textTargets[p.ti];
             var sx = cx + Math.cos(p.hu) * heartS * 0.72;
@@ -4222,7 +4222,7 @@
           }
 
           /* gather: from the star field into the tree */
-          g = easeOut((t - 0.05 - p.gd * 0.45) / (2.45 + p.gd * 0.55));
+          g = easeOut((t - 0.02 - p.gd * 0.26) / (1.5 + p.gd * 0.34));
           startX = cx + Math.cos(p.ga) * W * 0.52 * p.gR;
           startY = H * 0.47 + Math.sin(p.ga) * H * 0.52 * p.gR;
 
@@ -4231,6 +4231,12 @@
           tx = cx + Math.sin(ang) * p.rr;
           ty = p.yy + z * p.rr * 0.055 + Math.sin(t * 0.8 + p.seed * 5) * 0.8;
           x = lerp(startX, tx, g); y = lerp(startY, ty, g);
+          /* curved flight path while gathering */
+          if (g > 0.001 && g < 0.999) {
+            var bend = Math.sin(g * Math.PI) * Math.min(W, H) * 0.05;
+            var ba = p.ga + 0.9;
+            x += Math.cos(ba) * bend; y += Math.sin(ba) * bend;
+          }
 
           /* galaxy swirl */
           if (wSw > 0.001) {
@@ -4265,8 +4271,9 @@
           }
 
           tw = 0.72 + 0.28 * Math.sin(t * p.twF + p.twP);
-          a *= smooth(0.12, 0.7, t) * (0.62 + 0.38 * tw);
+          a *= smooth(0.04, 0.42, t) * (0.62 + 0.38 * tw);
           size = p.size * (0.8 + 0.28 * tw);
+          if (wH > 0.5) { var rimK = smooth(0.86, 0.98, p.hFill); size *= 0.88 + 0.24 * rimK; a *= 0.78 + 0.22 * rimK; }
           if (wH < 1) { var dz = 0.72 + 0.4 * z; size *= dz; a *= (0.70 + 0.30 * dz); }
           spr = SPR[p.col];
           var bA = 1 - wH;
@@ -4290,10 +4297,42 @@
           }
         }
 
+        /* shimmer ring + sparkles when the tree completes */
+        var rp = (t - 1.25) / 0.95;
+        if (rp > 0 && rp < 1) {
+          var ringR = baseR * (0.15 + 0.95 * easeOut(rp));
+          ctx.save();
+          ctx.globalAlpha = (1 - rp) * 0.32;
+          ctx.strokeStyle = 'rgba(255,222,160,1)';
+          ctx.lineWidth = 1.5 * (1 - rp) + 0.4;
+          ctx.beginPath(); ctx.arc(cx, topY + treeH * 0.22, ringR, 0, TAU); ctx.stroke();
+          ctx.restore();
+          for (var q = 0; q < 18; q++) {
+            var qa = q * 2.399 + 0.4;
+            var qr = easeOut(rp) * Math.min(W, H) * (0.06 + 0.07 * ((q * 0.618) % 1));
+            var qx = cx + Math.cos(qa) * qr, qy = topY - H * 0.028 + Math.sin(qa) * qr * 0.7;
+            var qs = 1.6 + 1.8 * (1 - rp);
+            ctx.globalAlpha = (1 - rp) * 0.65;
+            ctx.drawImage(SPR.gold, qx - qs, qy - qs, qs * 2, qs * 2);
+          }
+        }
+
+        /* heartbeat ripple around the heart */
+        if (heartPresence > 0.5) {
+          var hb = (t - 10.7) / 2.0; hb -= Math.floor(hb);
+          var hrr = heartS * (0.55 + 0.95 * hb);
+          ctx.save();
+          ctx.globalAlpha = (1 - hb) * 0.16 * heartPresence;
+          ctx.strokeStyle = 'rgba(255,150,190,1)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(cx, heartCy + heartS * 0.45, hrr, 0, TAU); ctx.stroke();
+          ctx.restore();
+        }
+
         /* shooting stars during the tree phase */
-        if (t > 4.0 && t < 8.2) {
+        if (t > 2.8 && t < 6.25) {
           for (var sk = 0; sk < 2; sk++) {
-            var sp0 = (t - 4.0 - sk * 2.1) / 0.7;
+            var sp0 = (t - 2.8 - sk * 1.55) / 0.65;
             if (sp0 > 0 && sp0 < 1) {
               var ssx = W * (0.78 - sk * 0.16) - sp0 * W * 0.26;
               var ssy = H * (0.12 + sk * 0.1) + sp0 * H * 0.16;
@@ -4307,7 +4346,7 @@
         }
 
         /* golden star topper */
-        var starA = smooth(2.15, 3.15, t) * (1 - smooth(8.1, 9.4, t)) * (1 - wE);
+        var starA = smooth(1.15, 1.95, t) * (1 - smooth(6.15, 7.35, t)) * (1 - wE);
         if (starA > 0.01) {
           var ss = Math.min(W, H) * 0.24 * (0.94 + 0.06 * Math.sin(t * 2.2));
           ctx.save();
@@ -4322,11 +4361,11 @@
         drawSnow(t, true);
 
         /* crisp title & subtitle */
-        var titleA = smooth(12.85, 14.15, t) * (1 - wE);
+        var titleA = smooth(10.95, 12.25, t) * (1 - wE);
         if (titleA > 0.01 && textInfo && textInfo.sprite) {
           var info = textInfo;
-          var rise = 1 - smooth(12.85, 14.3, t);
-          var k2 = 0.94 + 0.06 * smooth(12.85, 14.3, t);
+          var rise = 1 - smooth(10.95, 12.4, t);
+          var k2 = 0.94 + 0.06 * smooth(10.95, 12.4, t);
           ctx.save();
           ctx.translate(info.x, info.y + rise * 14);
           ctx.scale(k2, k2);
@@ -4334,12 +4373,25 @@
           ctx.drawImage(info.sprite, -info.sw / 2, -info.sh / 2, info.sw, info.sh);
           ctx.restore();
         }
-        var subA = smooth(13.3, 14.5, t) * (1 - wE);
+        var subA = smooth(11.45, 12.65, t) * (1 - wE);
         if (subA > 0.01 && textInfo && textInfo.sub) {
           ctx.save();
           ctx.globalAlpha = subA;
           ctx.drawImage(textInfo.sub.sprite, cx - textInfo.sub.sw / 2, textInfo.sub.y - textInfo.sub.sh / 2, textInfo.sub.sw, textInfo.sub.sh);
           ctx.restore();
+        }
+        /* gentle glints drifting around the title */
+        if (titleA > 0.05 && textInfo) {
+          for (var ti = 0; ti < 10; ti++) {
+            var tph = t * (0.8 + (ti % 4) * 0.22) + ti * 1.7;
+            var twk = Math.pow(Math.max(0, Math.sin(tph)), 4.0);
+            if (twk < 0.02) continue;
+            var tpx = cx + ((ti - 4.5) / 4.5) * textInfo.w * 0.56;
+            var tpy = textInfo.y - textInfo.px * 0.58 + Math.sin(t * 0.9 + ti * 2.3) * textInfo.px * 0.28;
+            var tsz = 1.4 + (ti % 3) * 0.7;
+            ctx.globalAlpha = titleA * twk * 0.7;
+            ctx.drawImage(SPR[ti % 3 === 0 ? 'warm' : 'gold'], tpx - tsz, tpy - tsz, tsz * 2, tsz * 2);
+          }
         }
       }
 
@@ -4401,9 +4453,10 @@
         cvs.classList.add('on');
         body.classList.add('showing');
         timers = [];
-        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 3300));
-        timers.push(setTimeout(function () { try { sfxCrystal(); } catch (e) {} }, 10300));
-        timers.push(setTimeout(function () { try { sfxBell(); } catch (e) {} }, 13200));
+        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 1700));
+        timers.push(setTimeout(function () { try { sfxCrystal(); } catch (e) {} }, 6250));
+        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 8550));
+        timers.push(setTimeout(function () { try { sfxBell(); } catch (e) {} }, 11050));
         rafId = requestAnimationFrame(tick);
         return true;
       }

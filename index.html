@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.1  ·  ≪星河鎏金≫ 22s WebGL light show (aurora · 3D lights · bloom · trails → heart → Merry Christmas) -->
+<!-- Merry Christmas · 星河圣诞树  v6.1.1  ·  exposure rebalanced ·  ≪星河鎏金≫ 22s WebGL light show (aurora · 3D lights · bloom · trails → heart → Merry Christmas) -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -4055,7 +4055,7 @@
         var tcx = tc.getContext('2d'); tcx.setTransform(tsc, 0, 0, tsc, 0, 0);
         tcx.textAlign = 'center'; tcx.textBaseline = 'middle'; tcx.font = mkFont(px);
         try { tcx.letterSpacing = (px * 0.012) + 'px'; } catch (e5) {}
-        tcx.shadowColor = 'rgba(255,190,120,0.85)'; tcx.shadowBlur = px * 0.42;
+        tcx.shadowColor = 'rgba(255,190,120,0.85)'; tcx.shadowBlur = px * 0.28;
         var tg0 = tcx.createLinearGradient(0, th / 2 - px * 0.6, 0, th / 2 + px * 0.6);
         tg0.addColorStop(0, 'rgba(255,252,240,1)'); tg0.addColorStop(0.55, 'rgba(255,228,178,1)'); tg0.addColorStop(1, 'rgba(255,196,120,0.95)');
         tcx.fillStyle = tg0; tcx.fillText(title, tw / 2, th / 2);
@@ -4078,7 +4078,7 @@
         scx.textAlign = 'center'; scx.textBaseline = 'middle';
         scx.font = spx + 'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
         try { scx.letterSpacing = '0px'; } catch (e7) {}
-        scx.shadowColor = 'rgba(255,190,130,0.6)'; scx.shadowBlur = 10;
+        scx.shadowColor = 'rgba(255,190,130,0.6)'; scx.shadowBlur = 6;
         scx.globalAlpha = 0.86; scx.fillStyle = 'rgba(255,236,214,0.92)';
         scx.fillText(subTxt, (sw + spad * 2) / 2, spx + spad);
         textInfo.sub = { sprite: sc2, sw: sw + spad * 2, sh: spx * 2 + spad * 2, y: ty + px * 1.42 };
@@ -4556,8 +4556,8 @@
         '  vec3 col = mix(vec3(0.003,0.006,0.016), vec3(0.018,0.040,0.100), smoothstep(0.0, 0.62, yy));',
         '  col = mix(col, vec3(0.004,0.007,0.016), smoothstep(0.72, 1.0, yy));',
         '  float r = length(vec2(p.x * 0.85, (vUV.y - 0.52) * 1.5));',
-        '  col += vec3(0.026,0.052,0.135) * exp(-r * r * 1.6);',
-        '  col += vec3(0.22,0.13,0.055) * exp(-pow((yy - 0.02) * 3.6, 2.0)) * 0.30;',
+        '  col += vec3(0.022,0.045,0.120) * exp(-r * r * 1.6);',
+        '  col += vec3(0.22,0.13,0.055) * exp(-pow((yy - 0.02) * 3.6, 2.0)) * 0.25;',
         '  vec2 g1 = vec2(vUV.x * uAspect, vUV.y) * vec2(130.0, 130.0);',
         '  vec2 c1 = floor(g1); vec2 f1 = fract(g1) - 0.5;',
         '  float h1 = hash21(c1);',
@@ -4578,7 +4578,7 @@
         '    float rays2 = 0.5 + 0.5 * sin(p.x * 97.0 - uTime * 0.45 + fi * 1.3);',
         '    vec3 ac = mix(vec3(0.10,0.80,0.60), vec3(0.45,0.32,0.92), smoothstep(-0.5, 0.5, vUV.x + fi * 0.15 - 0.15));',
         '    ac = mix(ac, vec3(1.0,0.72,0.35), 0.20 * smoothstep(0.3, 0.9, yy));',
-        '    col += ac * curtain * (rays * 0.85 + rays2 * 0.12) * 0.105 * uAurora;',
+        '    col += ac * curtain * (rays * 0.85 + rays2 * 0.12) * 0.085 * uAurora;',
         '  }',
         '  gl_FragColor = vec4(col, 1.0);',
         '}'
@@ -4643,19 +4643,19 @@
         '    p += ed * wE * (0.25 + 0.55 * seed);',
         '  }',
         '  float tw = 0.72 + 0.28 * sin(t * (1.2 + seed * 2.2) + seed * 31.4);',
-        '  float a = smoothstep(0.05, 0.7, t) * (0.62 + 0.38 * tw) * (1.0 - ember * 0.98);',
+        '  float a = smoothstep(0.05, 0.7, t) * (0.56 + 0.34 * tw) * (1.0 - ember * 0.98);',
         '  a *= mix(0.10, 1.0, smoothstep(0.55, 1.0, g));',
         '  a *= mix(0.55, 1.0, smoothstep(0.0, 2.8, t));',
-        '  a *= mix(1.0, 0.20, wSw * (1.0 - wH));',
+        '  a *= mix(1.0, 0.26, wSw * (1.0 - wH));',
         '  float sizeF = size * (0.8 + 0.28 * tw) * mix(0.6, 1.0, smoothstep(0.35, 0.95, g));',
         '  if (wH < 1.0) { sizeF *= dz; a *= 0.70 + 0.30 * dz; }',
         '  vec3 col = mix(aCol, aHCol, wH);',
         '  if (wH > 0.5 && isText < 0.5) {',
         '    float rim = smoothstep(0.86, 0.98, aHeart.z);',
         '    sizeF *= mix(0.82, 1.30, rim);',
-        '    a *= mix(0.60, 1.0, rim);',
+        '    a *= mix(0.58, 1.0, rim);',
         '  }',
-        '  if (isText > 0.5) { a = wT * (0.75 + 0.25 * tw) * (1.0 - ember); sizeF = size * (0.9 + 0.25 * tw); col = aCol; }',
+        '  if (isText > 0.5) { a = wT * (0.68 + 0.24 * tw) * (1.0 - ember); sizeF = size * (0.86 + 0.22 * tw); col = aCol; }',
         '  gl_Position = vec4(p, 0.0, 1.0);',
         '  gl_PointSize = clamp(sizeF * 2.0 * uPx, 1.0, 80.0);',
         '  vCol = col * uGain; vA = a;',
@@ -4711,13 +4711,15 @@
         '  vec3 sc = texture2D(uScene, uv).rgb;',
         '  vec3 bl = texture2D(uBloom, uv).rgb;',
         '  vec3 st = texture2D(uStreak, uv).rgb;',
-        '  vec3 col = sc + bl * uBloomAmt + st * uStreakAmt * vec3(1.0, 0.82, 0.62);',
-        '  col = col / (1.0 + col * 0.32);',
-        '  col = pow(max(col, 0.0), vec3(0.96));',
+        '  vec3 col = sc + bl * uBloomAmt + st * uStreakAmt * vec3(1.0, 0.80, 0.58);',
+        '  float m = max(col.r, max(col.g, col.b));',
+        '  float tm = m / (1.0 + m * 0.44) * 0.95;',
+        '  col *= tm / max(m, 0.0001);',
+        '  col = pow(max(col, 0.0), vec3(0.99));',
         '  vec2 q = uv - 0.5;',
         '  float r = length(q * vec2(uAspect, 1.0));',
         '  col *= 1.0 - 0.50 * smoothstep(0.38, 0.95, r);',
-        '  col += (hash(gl_FragCoord.xy + fract(uTime) * 50.0) - 0.5) * 0.018;',
+        '  col += (hash(gl_FragCoord.xy + fract(uTime) * 50.0) - 0.5) * 0.011;',
         '  gl_FragColor = vec4(col, 1.0);',
         '}'
       ].join('\n');
@@ -4800,7 +4802,7 @@
         var tcx = tc.getContext('2d'); tcx.setTransform(tsc, 0, 0, tsc, 0, 0);
         tcx.textAlign = 'center'; tcx.textBaseline = 'middle'; tcx.font = mkFont(px);
         try { tcx.letterSpacing = (px * 0.012) + 'px'; } catch (e5) {}
-        tcx.shadowColor = 'rgba(255,190,120,0.85)'; tcx.shadowBlur = px * 0.42;
+        tcx.shadowColor = 'rgba(255,190,120,0.85)'; tcx.shadowBlur = px * 0.28;
         var tg0 = tcx.createLinearGradient(0, th / 2 - px * 0.6, 0, th / 2 + px * 0.6);
         tg0.addColorStop(0, 'rgba(255,252,240,1)'); tg0.addColorStop(0.55, 'rgba(255,228,178,1)'); tg0.addColorStop(1, 'rgba(255,196,120,0.95)');
         tcx.fillStyle = tg0; tcx.fillText(title, tw / 2, th / 2);
@@ -4822,15 +4824,15 @@
         var scx = sc2.getContext('2d'); scx.setTransform(tsc, 0, 0, tsc, 0, 0);
         scx.textAlign = 'center'; scx.textBaseline = 'middle';
         scx.font = spx + 'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
-        scx.shadowColor = 'rgba(255,190,130,0.6)'; scx.shadowBlur = 10;
+        scx.shadowColor = 'rgba(255,190,130,0.6)'; scx.shadowBlur = 6;
         scx.globalAlpha = 0.86; scx.fillStyle = 'rgba(255,236,214,0.92)';
         scx.fillText(subTxt, (sw + spad * 2) / 2, spx + spad);
         textInfo.sub = { sprite: sc2, sw: sw + spad * 2, sh: spx * 2 + spad * 2, y: ty + px * 1.42 };
       }
 
       /* ---------------- particles -> one interleaved VBO ---------------- */
-      var COL_TREE = [[1.0, 0.80, 0.45], [1.0, 0.94, 0.80], [0.63, 0.84, 1.0], [0.43, 0.67, 1.0], [1.0, 0.99, 0.96]];
-      var COL_HEART = [[0.96, 0.20, 0.40], [1.0, 0.38, 0.58], [0.88, 0.16, 0.56], [1.0, 0.86, 0.72]];
+      var COL_TREE = [[1.0, 0.76, 0.38], [1.0, 0.92, 0.76], [0.58, 0.81, 1.0], [0.38, 0.64, 1.0], [1.0, 0.98, 0.95]];
+      var COL_HEART = [[0.92, 0.15, 0.33], [1.0, 0.28, 0.48], [0.82, 0.10, 0.50], [0.98, 0.76, 0.52]];
 
       function buildParticleData() {
         isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || Math.min(W, H) < 560;
@@ -4881,14 +4883,14 @@
             [0, 0],
             COL_TREE[ci],
             COL_HEART[hi],
-            [big ? rnd(6.5, 10.5) : rnd(2.0, 4.2), sd, 0, Math.random()]
+            [big ? rnd(5.6, 9.0) : rnd(1.8, 3.6), sd, 0, Math.random()]
           );
         }
         // text particles
         for (var j = 0; j < NT; j++) {
           var tgt = textTargets[j % textTargets.length];
           var tc = j % 10 < 6 ? [1.0, 0.93, 0.78] : (j % 10 < 8 ? [1.0, 0.82, 0.52] : [1.0, 0.99, 0.96]);
-          put([0, 0, 0], [0, 0, 0], [tgt.x, tgt.y], tc, [0, 0, 0], [rnd(1.6, 3.2), Math.random(), 1.0, Math.random()]);
+          put([0, 0, 0], [0, 0, 0], [tgt.x, tgt.y], tc, [0, 0, 0], [rnd(1.5, 2.9), Math.random(), 1.0, Math.random()]);
         }
         // static snow & bokeh for the 2D overlay
         flakes = [];
@@ -5013,7 +5015,7 @@
 
       function renderGL(t) {
         var wSw = smooth(8.0, 10.25, t), wH = smooth(10.45, 12.7, t), wE = smooth(20.5, 21.8, t);
-        var decay = 0.24; decay = lerp(decay, 0.82, wSw); decay = lerp(decay, 0.28, wH); decay = lerp(decay, 0.50, wE);
+        var decay = 0.18; decay = lerp(decay, 0.72, wSw); decay = lerp(decay, 0.18, wH); decay = lerp(decay, 0.40, wE);
         var aurora = smooth(0.15, 2.8, t) * (1 - 0.35 * wH) * (1 - 0.55 * wE) * (1 + 0.25 * wSw);
 
         // 1) background -> scene
@@ -5045,7 +5047,7 @@
         sgl.uniform1f(pPT.u.uSwirlRx, geom.swirlRx); sgl.uniform1f(pPT.u.uSwirlH, geom.swirlH);
         sgl.uniform1f(pPT.u.uSwirlCy, geom.swirlCy); sgl.uniform1f(pPT.u.uSwirlWave, geom.swirlWave);
         sgl.uniform1f(pPT.u.uHeartCy, geom.heartCy); sgl.uniform1f(pPT.u.uHeartSx, geom.heartSx); sgl.uniform1f(pPT.u.uHeartSy, geom.heartSy);
-        sgl.uniform1f(pPT.u.uGain, 0.84);
+        sgl.uniform1f(pPT.u.uGain, 0.88);
         bindPtAttribs(true);
         sgl.drawArrays(sgl.POINTS, 0, res.total);
         bindPtAttribs(false);
@@ -5066,7 +5068,7 @@
         sgl.viewport(0, 0, BW, BH);
         sgl.useProgram(pBright.p);
         bindTex(0, res.scene.tex); sgl.uniform1i(pBright.u.uTex, 0);
-        sgl.uniform1f(pBright.u.uLo, 0.48); sgl.uniform1f(pBright.u.uHi, 0.95);
+        sgl.uniform1f(pBright.u.uLo, 0.58); sgl.uniform1f(pBright.u.uHi, 1.05);
         quad(pBright);
 
         // 6) blur H
@@ -5093,9 +5095,9 @@
         sgl.uniform1i(pComp.u.uScene, 0); sgl.uniform1i(pComp.u.uBloom, 1); sgl.uniform1i(pComp.u.uStreak, 2);
         sgl.uniform1f(pComp.u.uTime, t);
         var early = 1 - smooth(2.2, 4.2, t);
-        var calm = 1 - 0.55 * early - 0.45 * wSw * (1 - wH);
-        sgl.uniform1f(pComp.u.uBloomAmt, 0.72 * calm);
-        sgl.uniform1f(pComp.u.uStreakAmt, 0.30 * calm);
+        var calm = 1 - 0.45 * early - 0.35 * wSw * (1 - wH);
+        sgl.uniform1f(pComp.u.uBloomAmt, 0.50 * calm);
+        sgl.uniform1f(pComp.u.uStreakAmt, 0.20 * calm);
         sgl.uniform1f(pComp.u.uAspect, RW / RH);
         quad(pComp);
       }
@@ -5168,7 +5170,7 @@
             var fx0 = cx + Math.cos(a) * rr;
             var fy0 = heartCy + heartS * 0.36 + Math.sin(a) * rr * 0.72;
             var twf = 0.35 + 0.65 * Math.pow(Math.sin(t * (1.1 + (fi % 7) * 0.13) + fi * 1.7), 2.0);
-            fxc.globalAlpha = hPres * twf * 0.85;
+            fxc.globalAlpha = hPres * twf * 0.75;
             var fs = 2.2 + (fi % 4) * 1.1;
             fxc.drawImage(SPR[fi % 3 === 0 ? 'warm' : (fi % 3 === 1 ? 'pink' : 'gold')], fx0 - fs, fy0 - fs, fs * 2, fs * 2);
           }
@@ -5182,7 +5184,7 @@
           var ox = bursts[b][1] * W, oy = bursts[b][2] * H;
           var tk = 1 - u0;
           var bright = Math.pow(tk, 2.0);
-          fxc.globalAlpha = bright * 0.9;
+          fxc.globalAlpha = bright * 0.80;
           fxc.drawImage(SPR.warm, ox - 16, oy - 16, 32, 32);
           for (var q = 0; q < 34; q++) {
             var ang = q * 0.1848 + b * 0.9 + Math.sin(q * 3.1) * 0.2;
@@ -5190,7 +5192,7 @@
             var rad = (0.35 * u0 + 0.65 * u0 * u0) * Math.min(W, H) * 0.24 * spd;
             var px = ox + Math.cos(ang) * rad;
             var py = oy + Math.sin(ang) * rad * 0.9 + u0 * u0 * 24;
-            fxc.globalAlpha = bright * 0.8;
+            fxc.globalAlpha = bright * 0.70;
             var qs = 2.2 + 1.8 * tk;
             fxc.drawImage(SPR[bursts[b][3] === 'pink' ? (q % 2 ? 'pink' : 'warm') : (q % 3 === 0 ? 'warm' : bursts[b][3])], px - qs, py - qs, qs * 2, qs * 2);
           }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.6  ·  softer, dimmer gifts under the interactive tree -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.7  ·  stability pass: flash-free deferred resizes, calmer auto-quality, lighter gift geometry -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -1618,6 +1618,9 @@
       var yb = hy - lh * 0.12, yt = yb + lh;
       var fN2 = Math.max(2, Math.round(fN * 0.72));
       var lcol = [Math.min(1, cb[0] * 0.92 + 0.04), Math.min(1, cb[1] * 0.92 + 0.04), Math.min(1, cb[2] * 0.92 + 0.04)];
+      /* lid face fill only for the flying templates; the resting gifts keep the lid
+         as crisp edges + ribbons, which looks lighter and costs far fewer points */
+      if (kind !== 9) {
       for (var lu = 0; lu <= fN2; lu++) {
         for (var lv = 0; lv <= fN2; lv++) {
           var u2 = -lx + (lw / fN2) * lu;
@@ -1629,6 +1632,7 @@
           gEmit(V, X(u2, v2), Y(yt), Z(u2, v2), szF * 0.92, kind, lcol);
           gEmit(V, X(u2, v2), Y(yb), Z(u2, v2), szF * 0.92, kind, lcol);
         }
+      }
       }
 
       var dustN = Math.round(30 + size * 20);
@@ -2472,7 +2476,7 @@
       if (!keepScale) renderScale = 1.0;
       window.__TIER = tierName; window.__DUST = dustDraw; window.__QUALITY = renderScale;
       needAlloc = true;
-      resize();
+      resizePending = true;
     }
     function applyQuality(q) {
       qualityMode = q;
@@ -2890,6 +2894,7 @@
      *  resize
      * ============================================================ */
     var W = 0, H = 0, needAlloc = true, pxRatio = 1;
+    var resizePending = false, resizeDebounce = 0;
     function resize() {
       var w = Math.max(2, Math.floor(window.innerWidth * DPR * renderScale));
       var h = Math.max(2, Math.floor(window.innerHeight * DPR * renderScale));
@@ -2907,9 +2912,16 @@
       window.__QUALITY = renderScale;
       window.__DPR = DPR; window.__PX = pxRatio; window.__CANVAS = W + 'x' + H;
     }
+    /* A viewport or quality change never resizes the GL canvas straight from the event
+       (which clears the visible buffer and flashes). It is marked pending and applied
+       at the top of the next frame, which clears + redraws within the same paint. */
     window.addEventListener('resize', function () {
-      DPR = computeDPR();
-      resize();
+      if (resizeDebounce) clearTimeout(resizeDebounce);
+      resizeDebounce = setTimeout(function () {
+        resizeDebounce = 0;
+        DPR = computeDPR();
+        resizePending = true;
+      }, 140);
     });
     resize();
 
@@ -3029,16 +3041,16 @@
       if (qualityMode !== 'auto') return;
       if (state === 'enter' && time - enterT0 < 0.9) return;
       if (time < degradeCooldown) return;
-      degradeCooldown = time + (state === 'gate' ? 0.8 : 2.4);
+      degradeCooldown = time + (state === 'gate' ? 0.8 : 4.0);
       lastDegradeAt = time;
       var changed = false;
       /* resolution first, density only if that is not enough; never steps back up automatically */
       if (renderScale > 0.75) {
-        renderScale = Math.max(0.72, renderScale - 0.12); resize(); changed = true;
+        renderScale = Math.max(0.72, renderScale - 0.12); resizePending = true; changed = true;
       } else if (tierName === 'high') {
         setTier('mid', true); changed = true;
       } else if (renderScale > 0.6) {
-        renderScale = Math.max(0.56, renderScale - 0.12); resize(); changed = true;
+        renderScale = Math.max(0.56, renderScale - 0.12); resizePending = true; changed = true;
       } else if (tierName === 'mid') {
         setTier('low', true); changed = true;
       }
@@ -3139,6 +3151,10 @@
 
       var e = state === 'gate' ? 0 : (time - enterT0);
       if (state === 'enter' && e >= INTRO) finishIntro();
+      if (resizePending) {
+        resizePending = false;
+        resize();
+      }
       if (needAlloc) { allocTargets(W, H); needAlloc = false; }
 
       /* performance watch: calibrate behind the opaque gate (1s windows), then watch 1.4s windows in play.
@@ -3150,8 +3166,8 @@
         if (fpsAcc >= perfWindow) {
           var avg = fpsFrames / fpsAcc;
           window.__FPSAVG = +avg.toFixed(1);
-          var needLow = state === 'play' ? 2 : 1;
-          if (avg < 46 && gateSteps < 6) {
+          var needLow = state === 'play' ? 3 : 1;
+          if (avg < 40 && gateSteps < 6) {
             lowSamples++;
             if (lowSamples >= needLow) {
               lowSamples = 0;
@@ -4585,6 +4601,8 @@
         timers.push(setTimeout(function () {
           cvs.style.display = 'none';
           cvs.style.transitionDuration = '';
+          /* release the full-screen 2D backing store once the show is over (less memory pressure on phones) */
+          try { cvs.width = 1; cvs.height = 1; } catch (e) {}
           ending = false;
         }, immediate ? 480 : 1050));
       }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.7  ·  stability pass: flash-free deferred resizes, calmer auto-quality, lighter gift geometry -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.8  ·  gift orbit widened: gifts surround the heart without covering it -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -4472,9 +4472,11 @@
         var gt = t - 10.5;
         if (gt > 0 && t < 15.05) {
           var gn = isMobile ? 18 : 28;
-          var gcx = cx, gcy = heartCy + heartS * 0.45;
-          var orbitRx = Math.min(heartS * 1.62, W * 0.46);
-          var orbitRy = heartS * 1.10;
+          /* orbit sits fully outside the heart silhouette: wide ellipse with a clear gap,
+             kept above the title so neither the heart nor the lettering is covered */
+          var gcx = cx, gcy = heartCy + heartS * 0.335;
+          var orbitRx = Math.min(heartS * 1.72, W * 0.455);
+          var orbitRy = heartS * 1.02;
           var gEndFade = 1 - smooth(13.85, 14.85, t);
           var gcount = 0;
           for (var gi = 0; gi < gn; gi++) {
@@ -4482,7 +4484,7 @@
             var age = gt - gd;
             if (age <= 0) continue;
             var em = easeOut(cl01(age / 0.62));
-            var ring = gi % 2 ? 1.0 : 0.80;
+            var ring = gi % 2 ? 1.0 : 0.92;
             var ga0 = (gi / gn) * TAU + (gi % 2) * 0.23 + 0.35;
             var gspeed = 0.38 + 0.16 * ((gi * 0.37) % 1);
             var gaa = ga0 + gspeed * age;
@@ -4492,7 +4494,7 @@
             giftPY[gcount] = gcy + Math.sin(gaa) * orbitRy * ring * em + Math.sin(age * 0.9 + gi) * 2.0;
             giftZ[gcount] = rz;
             giftRot[gcount] = gi * 1.37 + age * (gi % 2 ? 1 : -1) * (0.30 + 0.20 * ((gi * 0.37) % 1));
-            giftSc[gcount] = (0.50 + 0.26 * ((gi * 0.37) % 1)) * (0.30 + 0.70 * em) * depth;
+            giftSc[gcount] = (0.44 + 0.22 * ((gi * 0.37) % 1)) * (0.30 + 0.70 * em) * depth;
             giftAl[gcount] = cl01(age / 0.22) * gEndFade * (rz < 0 ? 0.78 : 1.0) * 0.96;
             giftKind[gcount] = gi & 3;
             gcount++;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.10  ·  heart fill resampled uniformly (removes the bright vertical seam inside the heart) -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.11  ·  heart interior fill now covers the full heart polygon (upper lobe corners filled) -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -4297,9 +4297,11 @@
           var big = Math.random() < 0.05;
           var sd = Math.random();
           var hcol = sd < 0.26 ? 'rose' : (sd < 0.68 ? 'pink' : (sd < 0.9 ? 'magenta' : 'warm'));
-          /* heart target: 44% on the outline (uniform around the curve), 56% uniform in the interior */
+          /* heart target: 42% on the outline (uniform around the curve), 58% uniform in the interior.
+             The interior sampling box must cover the full heart polygon: the upper lobes rise to
+             y ≈ -0.70, so a box stopping at -0.38 previously left the two top corners empty. */
           var ghx, ghy, ghRim;
-          if (Math.random() < 0.44) {
+          if (Math.random() < 0.42) {
             var huH = Math.random() * TAU;
             var suH = Math.sin(huH);
             var rimJ = rnd(0.97, 1.02);
@@ -4309,8 +4311,8 @@
           } else {
             var htry = 0;
             do {
-              ghx = rnd(-0.92, 0.92);
-              ghy = rnd(-0.38, 0.96);
+              ghx = rnd(-0.94, 0.94);
+              ghy = rnd(-0.703, 0.999);
               htry++;
             } while (htry < 60 && !heartInside(ghx, ghy));
             ghRim = 0;
@@ -4490,7 +4492,7 @@
           tw = 0.72 + 0.28 * Math.sin(t * p.twF + p.twP);
           a *= smooth(0.04, 0.42, t) * (0.62 + 0.38 * tw);
           size = p.size * (0.8 + 0.28 * tw);
-          if (wH > 0.5) { var rimK = p.hrim ? 1 : 0; size *= 0.88 + 0.24 * rimK; a *= 0.78 + 0.22 * rimK; }
+          if (wH > 0.5) { var rimK = p.hrim ? 1 : 0; size *= 0.90 + 0.20 * rimK; a *= 0.82 + 0.18 * rimK; }
           if (wH < 1) { var dz = 0.72 + 0.4 * z; size *= dz; a *= (0.70 + 0.30 * dz); }
           spr = SPR[p.col];
           var bA = 1 - wH;

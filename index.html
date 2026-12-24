@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.2  ·  2x speed light show opening -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.3  ·  1.5x speed light show opening -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -3896,7 +3896,7 @@
 
       var TAU = Math.PI * 2;
       var DUR = 15.25;                // show length (seconds) before the fade-out begins
-      var SPEED = 2;                  // the whole opening light show plays at 2x speed
+      var SPEED = 1.5;                // the whole opening light show plays at 1.5x speed
       var running = false, ending = false, rafId = 0, lastTs = 0, elapsed = 0;
       var W = 0, H = 0, DPR = 1, isMobile = false;
       var cx = 0, topY = 0, baseY = 0, treeH = 0, baseR = 0;
@@ -4454,10 +4454,10 @@
         cvs.classList.add('on');
         body.classList.add('showing');
         timers = [];
-        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 850));
-        timers.push(setTimeout(function () { try { sfxCrystal(); } catch (e) {} }, 3125));
-        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 4275));
-        timers.push(setTimeout(function () { try { sfxBell(); } catch (e) {} }, 5525));
+        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 1133));
+        timers.push(setTimeout(function () { try { sfxCrystal(); } catch (e) {} }, 4167));
+        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 5700));
+        timers.push(setTimeout(function () { try { sfxBell(); } catch (e) {} }, 7367));
         rafId = requestAnimationFrame(tick);
         return true;
       }

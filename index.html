@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.3  ·  1.5x speed light show opening -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.4  ·  gift boxes burst out of the heart -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -3934,6 +3934,52 @@
       SPR.pink = makeGlow([255, 160, 190]);
       SPR.magenta = makeGlow([245, 80, 175]);
 
+      /* ---------- flying gift boxes (heart-finale burst) ---------- */
+      var giftSprites = [];
+      var giftPX = new Float32Array(36), giftPY = new Float32Array(36), giftRot = new Float32Array(36);
+      var giftSc = new Float32Array(36), giftAl = new Float32Array(36), giftKind = new Uint8Array(36);
+      (function () {
+        function rr(c, x, y, w, h, r) {
+          c.beginPath();
+          c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+          c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+          c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+        }
+        function mk(body1, body2, ribbon, accent, glow) {
+          var c = document.createElement('canvas'); c.width = c.height = 128;
+          var x = c.getContext('2d');
+          x.translate(64, 66);
+          var g = x.createRadialGradient(0, 0, 4, 0, 0, 60);
+          g.addColorStop(0, 'rgba(' + glow + ',0.34)'); g.addColorStop(1, 'rgba(' + glow + ',0)');
+          x.fillStyle = g; x.beginPath(); x.arc(0, 0, 60, 0, TAU); x.fill();
+          x.save();
+          x.shadowColor = 'rgba(' + glow + ',0.55)'; x.shadowBlur = 9;
+          var bg = x.createLinearGradient(-30, -24, 30, 28);
+          bg.addColorStop(0, body1); bg.addColorStop(1, body2);
+          rr(x, -28, -20, 56, 42, 5); x.fillStyle = bg; x.fill();
+          var lg = x.createLinearGradient(-32, -30, 32, -12);
+          lg.addColorStop(0, body1); lg.addColorStop(1, body2);
+          rr(x, -33, -30, 66, 14, 4); x.fillStyle = lg; x.fill();
+          x.shadowBlur = 0;
+          x.fillStyle = ribbon; x.globalAlpha = 0.96; x.fillRect(-5.5, -30, 11, 52);
+          x.fillStyle = accent; x.globalAlpha = 0.35; x.fillRect(-2, -30, 2, 52); x.globalAlpha = 1;
+          x.fillStyle = ribbon;
+          x.beginPath(); x.ellipse(-11, -35, 12, 7, -0.35, 0, TAU); x.fill();
+          x.beginPath(); x.ellipse(11, -35, 12, 7, 0.35, 0, TAU); x.fill();
+          x.beginPath(); x.arc(0, -33, 5, 0, TAU); x.fill();
+          x.fillStyle = 'rgba(0,0,0,0.20)'; x.fillRect(-28, 12, 56, 10);
+          x.restore();
+          return c;
+        }
+        giftSprites = [
+          mk('#ff5a6e', '#a3122c', '#ffd98a', '#fff1c9', '255,170,120'),
+          mk('#34c58a', '#0f6a4a', '#ffd98a', '#fff0c2', '140,230,180'),
+          mk('#6cb8ff', '#2357b8', '#eaf5ff', '#ffffff', '150,210,255'),
+          mk('#b487ff', '#5b2a9c', '#ffd7e8', '#fff0f6', '210,170,255')
+        ];
+      })();
+
       function makeStar() {
         var s = 320, c = document.createElement('canvas'); c.width = c.height = s;
         var x = c.getContext('2d');
@@ -4361,6 +4407,53 @@
         /* snow in front */
         drawSnow(t, true);
 
+        /* heart finishes → gift boxes burst outward */
+        var gt = t - 10.5;
+        if (gt > 0 && gt < 2.7) {
+          var gn = isMobile ? 18 : 28;
+          var gcx = cx, gcy = heartCy + heartS * 0.45;
+          var gcount = 0;
+          for (var gi = 0; gi < gn; gi++) {
+            var gd = ((gi * 0.6180339) % 1) * 0.32;
+            var age = gt - gd;
+            if (age <= 0 || age >= 2.35) continue;
+            var ge = easeOut(cl01(age / 2.0));
+            var gang = gi * 2.39996 + 0.35 + 0.22 * Math.sin(gi * 1.7);
+            var greach = Math.min(W, H) * (0.25 + 0.15 * ((gi * 0.618) % 1));
+            var gfade = cl01(age / 0.18) * (1 - smooth(1.8, 2.35, age));
+            giftPX[gcount] = gcx + Math.cos(gang) * greach * ge * (W > H ? 1.22 : 0.94);
+            giftPY[gcount] = gcy + Math.sin(gang) * greach * ge * 0.82 + H * 0.05 * ge * ge - Math.sin(ge * Math.PI) * H * 0.025;
+            giftRot[gcount] = gi * 1.37 + age * (gi % 2 ? 1 : -1) * (0.55 + 0.35 * ((gi * 0.37) % 1));
+            giftSc[gcount] = (0.55 + 0.28 * ((gi * 0.37) % 1)) * (0.32 + 0.68 * easeOut(cl01(age / 0.38)));
+            giftAl[gcount] = gfade * 0.94;
+            giftKind[gcount] = gi & 3;
+            gcount++;
+          }
+          if (gcount) {
+            /* soft glow behind the boxes (still additive) */
+            for (var gg = 0; gg < gcount; gg++) {
+              var gsz = 128 * giftSc[gg];
+              ctx.globalAlpha = giftAl[gg] * 0.30;
+              var gk = giftKind[gg];
+              ctx.drawImage(SPR[gk === 0 || gk === 1 ? 'gold' : (gk === 2 ? 'ice' : 'pink')],
+                giftPX[gg] - gsz * 0.58, giftPY[gg] - gsz * 0.58, gsz * 1.16, gsz * 1.16);
+            }
+            /* coloured boxes drawn normally so they stay readable among the lights */
+            ctx.globalCompositeOperation = 'source-over';
+            for (gg = 0; gg < gcount; gg++) {
+              gsz = 128 * giftSc[gg];
+              ctx.save();
+              ctx.translate(giftPX[gg], giftPY[gg]);
+              ctx.rotate(giftRot[gg]);
+              ctx.globalAlpha = giftAl[gg];
+              ctx.drawImage(giftSprites[giftKind[gg]], -gsz / 2, -gsz / 2, gsz, gsz);
+              ctx.restore();
+            }
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = 1;
+          }
+        }
+
         /* crisp title & subtitle */
         var titleA = smooth(10.95, 12.25, t) * (1 - wE);
         if (titleA > 0.01 && textInfo && textInfo.sprite) {
@@ -4458,6 +4551,7 @@
         timers.push(setTimeout(function () { try { sfxCrystal(); } catch (e) {} }, 4167));
         timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 5700));
         timers.push(setTimeout(function () { try { sfxBell(); } catch (e) {} }, 7367));
+        timers.push(setTimeout(function () { try { sfxGift(); } catch (e) {} }, 7010));
         rafId = requestAnimationFrame(tick);
         return true;
       }

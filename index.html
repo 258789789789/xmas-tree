@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.1  ·  faster opening + polished light show details -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.2  ·  2x speed light show opening -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -3896,6 +3896,7 @@
 
       var TAU = Math.PI * 2;
       var DUR = 15.25;                // show length (seconds) before the fade-out begins
+      var SPEED = 2;                  // the whole opening light show plays at 2x speed
       var running = false, ending = false, rafId = 0, lastTs = 0, elapsed = 0;
       var W = 0, H = 0, DPR = 1, isMobile = false;
       var cx = 0, topY = 0, baseY = 0, treeH = 0, baseR = 0;
@@ -4416,7 +4417,7 @@
         if (!lastTs) lastTs = ts;
         var dt = (ts - lastTs) / 1000; lastTs = ts;
         if (dt < 0) dt = 0; if (dt > 0.05) dt = 0.05;
-        elapsed += dt;
+        elapsed += dt * SPEED;
         draw(elapsed);
         if (elapsed >= DUR) finish(false);
       }
@@ -4428,7 +4429,7 @@
         rafId = 0;
         for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
         timers = [];
-        cvs.style.transitionDuration = immediate ? '0.45s' : '1.25s';
+        cvs.style.transitionDuration = immediate ? '0.40s' : '0.90s';
         cvs.classList.remove('on');
         body.classList.remove('showing');
         /* resume the interactive tree behind the fading canvas */
@@ -4437,7 +4438,7 @@
           cvs.style.display = 'none';
           cvs.style.transitionDuration = '';
           ending = false;
-        }, immediate ? 520 : 1350));
+        }, immediate ? 480 : 1050));
       }
 
       function start() {
@@ -4449,14 +4450,14 @@
         layout();
         cvs.style.display = 'block';
         void cvs.offsetWidth;
-        cvs.style.transitionDuration = '1.0s';
+        cvs.style.transitionDuration = '0.75s';
         cvs.classList.add('on');
         body.classList.add('showing');
         timers = [];
-        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 1700));
-        timers.push(setTimeout(function () { try { sfxCrystal(); } catch (e) {} }, 6250));
-        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 8550));
-        timers.push(setTimeout(function () { try { sfxBell(); } catch (e) {} }, 11050));
+        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 850));
+        timers.push(setTimeout(function () { try { sfxCrystal(); } catch (e) {} }, 3125));
+        timers.push(setTimeout(function () { try { sfxStarLight(); } catch (e) {} }, 4275));
+        timers.push(setTimeout(function () { try { sfxBell(); } catch (e) {} }, 5525));
         rafId = requestAnimationFrame(tick);
         return true;
       }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Merry Christmas · 星河圣诞树  v6.0.8  ·  gift orbit widened: gifts surround the heart without covering it -->
+<!-- Merry Christmas · 星河圣诞树  v6.0.9  ·  winter snowfall scene in the opening background (layered snow, drifts & frosted pines) -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -3994,6 +3994,22 @@
       SPR.rose = makeGlow([255, 86, 132]);
       SPR.pink = makeGlow([255, 160, 190]);
       SPR.magenta = makeGlow([245, 80, 175]);
+      /* tighter snowflake sprites: bright small core + short halo, so many flakes read crisply
+         without lifting the whole background brightness the way the wide glow orbs would */
+      function makeSnow(rgb) {
+        var s = 32, c = document.createElement('canvas'); c.width = c.height = s;
+        var x = c.getContext('2d');
+        var g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+        var cr = Math.round(rgb[0] * 0.55 + 255 * 0.45), cg = Math.round(rgb[1] * 0.55 + 255 * 0.45), cb = Math.round(rgb[2] * 0.55 + 255 * 0.45);
+        g.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',1)');
+        g.addColorStop(0.26, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.92)');
+        g.addColorStop(0.52, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.22)');
+        g.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+        x.fillStyle = g; x.beginPath(); x.arc(16, 16, 16, 0, TAU); x.fill();
+        return c;
+      }
+      SPR.snowIce = makeSnow([196, 230, 255]);
+      SPR.snowWhite = makeSnow([255, 238, 214]);
 
       /* ---------- flying gift boxes (heart-finale burst) ---------- */
       var giftSprites = [];
@@ -4111,6 +4127,57 @@
         var vg = b.createRadialGradient(cx, H * 0.5, Math.min(W, H) * 0.32, cx, H * 0.5, Math.max(W, H) * 0.78);
         vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
         b.fillStyle = vg; b.fillRect(0, 0, W, H);
+
+        /* ---------- wintry landscape: snow drift bands, horizon haze & frosted pines ---------- */
+        b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1;
+        var sg = b.createLinearGradient(0, H * 0.70, 0, H);
+        sg.addColorStop(0, 'rgba(130,170,230,0)');
+        sg.addColorStop(0.55, 'rgba(120,160,220,0.008)');
+        sg.addColorStop(1, 'rgba(170,200,245,0.020)');
+        b.fillStyle = sg; b.fillRect(0, H * 0.70, W, H * 0.30);
+        for (var hk = 0; hk < 3; hk++) {
+          var hy = H * (0.855 + hk * 0.040);
+          b.beginPath(); b.moveTo(0, H);
+          var hstep = Math.max(16, W / 48);
+          for (var hx = 0; hx <= W + hstep; hx += hstep) {
+            var yy2 = hy + Math.sin(hx * 0.006 + hk * 1.7) * H * 0.012 + Math.sin(hx * 0.013 + hk * 2.1) * H * 0.006;
+            b.lineTo(hx, yy2);
+          }
+          b.lineTo(W, H); b.closePath();
+          b.fillStyle = 'rgba(150,188,240,' + (0.004 + hk * 0.004).toFixed(3) + ')';
+          b.fill();
+        }
+        var hz = b.createRadialGradient(cx, H * 0.86, 0, cx, H * 0.86, W * 0.62);
+        hz.addColorStop(0, 'rgba(120,165,235,0.022)'); hz.addColorStop(0.6, 'rgba(80,120,190,0.007)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+        b.fillStyle = hz; b.fillRect(0, H * 0.55, W, H * 0.45);
+        function winterPine(px, baseY2, ph, alpha, tilt) {
+          b.save(); b.translate(px, baseY2); b.rotate(tilt);
+          b.fillStyle = 'rgba(6,12,22,' + (0.85 * alpha).toFixed(3) + ')';
+          b.fillRect(-ph * 0.025, -ph * 0.11, ph * 0.05, ph * 0.12);
+          for (var k = 0; k < 3; k++) {
+            var yy3 = -ph * (0.11 + k * 0.235), hw = ph * (0.27 - k * 0.062), hh = ph * 0.40;
+            var pg = b.createLinearGradient(0, yy3 - hh, 0, yy3);
+            pg.addColorStop(0, 'rgba(150,192,238,' + (alpha * 0.82).toFixed(3) + ')');
+            pg.addColorStop(0.30, 'rgba(46,82,126,' + (alpha * 0.72).toFixed(3) + ')');
+            pg.addColorStop(1, 'rgba(10,26,44,' + (alpha * 0.82).toFixed(3) + ')');
+            b.fillStyle = pg;
+            b.beginPath(); b.moveTo(0, yy3 - hh); b.lineTo(-hw, yy3); b.lineTo(hw, yy3); b.closePath(); b.fill();
+            b.strokeStyle = 'rgba(205,228,255,' + (alpha * 0.75).toFixed(3) + ')';
+            b.lineWidth = Math.max(0.7, ph * 0.007);
+            b.beginPath(); b.moveTo(0, yy3 - hh); b.lineTo(-hw * 0.74, yy3 - hh * 0.08); b.stroke();
+            b.beginPath(); b.moveTo(0, yy3 - hh); b.lineTo(hw * 0.74, yy3 - hh * 0.08); b.stroke();
+            b.strokeStyle = 'rgba(190,218,250,' + (alpha * 0.38).toFixed(3) + ')';
+            b.beginPath(); b.moveTo(hw * 0.20, yy3 - hh * 0.42); b.lineTo(hw * 0.62, yy3 - hh * 0.20); b.stroke();
+          }
+          b.restore(); b.globalAlpha = 1;
+        }
+        winterPine(W * 0.035, H * 0.935, H * 0.21, 0.48, 0.03);
+        winterPine(W * 0.095, H * 0.950, H * 0.165, 0.40, -0.02);
+        winterPine(W * 0.145, H * 0.965, H * 0.125, 0.33, 0.015);
+        winterPine(W * 0.965, H * 0.94, H * 0.22, 0.48, -0.03);
+        winterPine(W * 0.905, H * 0.955, H * 0.165, 0.40, 0.02);
+        winterPine(W * 0.855, H * 0.97, H * 0.125, 0.33, -0.015);
+        b.globalAlpha = 1;
       }
 
       /* ---------- title text sampling (for light-drawn letters) ---------- */
@@ -4231,10 +4298,18 @@
             hu: Math.random() * TAU, delay: Math.random()
           });
         }
+        /* snowfall: three depth layers (far / mid / near). Far & mid fall behind the lights;
+           a few large soft flakes drift in front for depth, all carried by a shared gusty wind. */
         flakes = [];
-        var FN = isMobile ? 70 : 110;
+        var FN = isMobile ? 100 : 170;
         for (var f = 0; f < FN; f++) {
-          flakes.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(1.2, 3.4) * (Math.random() < 0.12 ? 2.2 : 1), sp: rnd(18, 46), sw: rnd(10, 34), ph: Math.random() * TAU, a: rnd(0.25, 0.8), col: Math.random() < 0.3 ? 'ice' : 'white', front: Math.random() < 0.25 });
+          var fr = Math.random();
+          var layer = fr < 0.48 ? 0 : (fr < 0.90 ? 1 : 2);
+          var r, sp, sw, al, drift, col;
+          if (layer === 0) { r = rnd(0.7, 1.5); sp = rnd(16, 30); sw = rnd(6, 18); al = rnd(0.30, 0.58); drift = rnd(3, 10); col = Math.random() < 0.65 ? 'snowIce' : 'snowWhite'; }
+          else if (layer === 1) { r = rnd(1.2, 2.4); sp = rnd(28, 54); sw = rnd(12, 32); al = rnd(0.28, 0.52); drift = rnd(7, 18); col = Math.random() < 0.55 ? 'snowIce' : 'snowWhite'; }
+          else { r = rnd(2.8, 5.4); sp = rnd(52, 88); sw = rnd(20, 44); al = rnd(0.10, 0.22); drift = rnd(12, 26); col = Math.random() < 0.62 ? 'snowIce' : 'snowWhite'; }
+          flakes.push({ x: Math.random() * (W + 80) - 40, y: Math.random() * (H + 80) - 40, r: r, sp: sp, sw: sw, ph: Math.random() * TAU, swF: rnd(0.35, 1.15), a: al, col: col, drift: drift, layer: layer, front: layer === 2 });
         }
         bokeh = [];
         for (var bk = 0; bk < 7; bk++) {
@@ -4563,17 +4638,18 @@
       }
 
       function drawSnow(t, front) {
-        var list = flakes, spr;
+        var list = flakes;
+        var wind = Math.sin(t * 0.27) * 0.6 + Math.sin(t * 0.13 + 1.4) * 0.4;
+        var spanY = H + 80, spanX = W + 80;
         for (var i = 0; i < list.length; i++) {
           var f = list[i];
           if (!!f.front !== !!front) continue;
-          var y = (f.y + t * f.sp) % (H + 60) - 30;
-          var x = f.x + Math.sin(t * 0.5 + f.ph) * f.sw;
-          spr = SPR[f.col];
-          ctx.globalAlpha = f.a * (front ? 0.55 : 1);
-          var r = f.r * (front ? 1.6 : 1);
-          ctx.drawImage(spr, x - r, y - r, r * 2, r * 2);
+          var y = ((f.y + t * f.sp) % spanY + spanY) % spanY - 40;
+          var x = ((f.x + t * f.drift + wind * f.sw * 2.2 + Math.sin(t * f.swF + f.ph) * f.sw) % spanX + spanX) % spanX - 40;
+          ctx.globalAlpha = f.a;
+          ctx.drawImage(SPR[f.col], x - f.r, y - f.r, f.r * 2, f.r * 2);
         }
+        ctx.globalAlpha = 1;
       }
 
       /* ---------- control ---------- */
